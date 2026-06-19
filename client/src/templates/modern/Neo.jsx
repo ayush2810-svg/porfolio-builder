@@ -123,7 +123,7 @@ function Neo(props) {
           {/* HERO */}
           <section id="hero">
             <p className="neo-hero-tag">&gt; PORTFOLIO_v2.0 — INITIALIZED</p>
-            <h1 className="neo-name" data-text={props.name}>{props.name}</h1>
+            <h1 className="neo-name" data-text={props.name}>{props.name || "your name"}</h1>
             <p className="neo-desc">
               {props.description}
               <span className="cursor-blink" />
@@ -212,15 +212,45 @@ function Neo(props) {
           </section>
 
           <hr className="neo-divider" />
+          {/* CAREER OBJECTIVE */}
+          {props.careerObjective && (
+            <section id="career-objective">
+              <p className="section-label">&gt; SECTION_05</p>
+              <h2 className="section-title">CAREER OBJECTIVE</h2>
+              <p className="career-objective">{props.careerObjective}</p>
+            </section>
+          )}
+          <hr className="neo-divider" />
 
           {/* ACHIEVEMENTS */}
           <section id="achievements">
-            <p className="section-label">&gt; SECTION_05</p>
+            <p className="section-label">&gt; SECTION_06</p>
             <h2 className="section-title">ACHIEVEMENTS</h2>
             <ul className="achievements-list">
               {achList.map((a, i) => <li key={i}>{a}</li>)}
             </ul>
           </section>
+
+          <hr className="neo-divider" />
+
+          {/* CERTIFICATIONS */}
+          {props.certifications && (
+            <section id="certifications">
+              <p className="section-label">&gt; SECTION_07</p>
+              <h2 className="section-title">CERTIFICATIONS</h2>
+              <p className="certifications">{props.certifications}</p>
+            </section>
+          )}
+          <hr className="neo-divider" />
+
+          {/* LANGUAGES */}
+          {props.languages && (
+            <section id="languages">
+              <p className="section-label">&gt; SECTION_08</p>
+              <h2 className="section-title">LANGUAGES</h2>
+              <p className="languages">{props.languages}</p>
+            </section>
+          )}
 
         </div>
       </div>

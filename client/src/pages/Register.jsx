@@ -21,377 +21,305 @@ const css = `
     50%       { opacity: 0.22; }
   }
   @keyframes drift {
-    0%,100% { transform: translate(0,0) scale(1); }
-    40%     { transform: translate(28px,-18px) scale(1.05); }
-    70%     { transform: translate(-18px,14px) scale(0.97); }
+    0%,100%  { transform: translate(0,0) scale(1) rotate(0deg); }
+    33%      { transform: translate(40px,-30px) scale(1.08) rotate(8deg); }
+    66%      { transform: translate(-30px,24px) scale(0.95) rotate(-6deg); }
+  }
+  @keyframes floatSlow {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-14px) rotate(6deg); }
   }
   @keyframes lineGrow {
     from { transform: scaleX(0); }
     to   { transform: scaleX(1); }
   }
 
-  html, body, #root {
-    height: 100%;
-    overflow: hidden;
-  }
+  html, body, #root { height: 100%; overflow: hidden; }
 
   :root {
-    --ink:       #0d0d0d;
-    --ink-55:    rgba(13,13,13,0.55);
-    --ink-10:    rgba(13,13,13,0.07);
+    --bg:        #0f172a;
+    --purple:    #8b5cf6;
+    --pink:      #ec4899;
+    --blue:      #3b82f6;
+    --cyan:      #06b6d4;
     --white:     #ffffff;
-    --off:       #f5f5f2;
-    --red:       #d63a2f;
-    --green:     #2a7a4a;
-    --border:    rgba(13,13,13,0.09);
-    --border-md: rgba(13,13,13,0.13);
+    --txt-2:     rgba(255,255,255,0.62);
+    --txt-3:     rgba(255,255,255,0.38);
+    --border:    rgba(255,255,255,0.09);
+    --border-md: rgba(255,255,255,0.14);
+    --red:       #f15a52;
+    --orange:    #f0974b;
+    --yellow:    #e0c25c;
+    --green:     #34d399;
   }
 
-  .rr-root {
+  .rp-root {
     height: 100dvh;
-    background: var(--off);
+    background: var(--bg);
     font-family: 'Outfit', sans-serif;
     display: grid;
     grid-template-columns: 1fr 1fr;
     position: relative;
     overflow: hidden;
+    color: var(--white);
   }
 
-  /* blobs */
-  .rr-blobs {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-  .rr-blob {
+  .rp-shapes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .rp-shape {
     position: absolute;
     border-radius: 50%;
-    filter: blur(72px);
-    opacity: 0.58;
-    animation: drift var(--d,12s) ease-in-out infinite;
+    filter: blur(85px);
+    animation: drift var(--d,20s) ease-in-out infinite;
     animation-delay: var(--dl,0s);
   }
-  .b1 { width:460px;height:460px; top:-140px;left:-90px;  background:radial-gradient(circle,#d6e8ff 0%,transparent 68%); --d:15s; }
-  .b2 { width:360px;height:360px; bottom:-90px;right:30%;  background:radial-gradient(circle,#ffe5d6 0%,transparent 68%); --d:12s;--dl:-5s; }
-  .b3 { width:300px;height:300px; top:30%;right:-60px;    background:radial-gradient(circle,#dff4e8 0%,transparent 68%); --d:17s;--dl:-8s; }
+  .rp-shape-l {
+    width: 480px; height: 480px; top: -150px; left: -160px;
+    background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+    opacity: 0.4; --d: 24s;
+  }
+  .rp-shape-r {
+    width: 420px; height: 420px; bottom: -130px; right: -130px;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--cyan) 100%);
+    opacity: 0.36; --d: 27s; --dl: -9s;
+  }
+  .rp-grain {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
 
   /* LEFT */
-  .rr-left {
-    position: relative;
-    z-index: 2;
+  .rp-left {
+    position: relative; z-index: 2;
     padding: 36px 48px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    border-right: 1px solid var(--border-md);
+    display: flex; flex-direction: column; justify-content: space-between;
+    border-right: 1px solid var(--border);
     animation: fadeIn 0.5s ease both;
     overflow: hidden;
   }
 
-  .rr-logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-  }
-  .rr-logo-mark {
-    width: 28px; height: 28px;
-    background: var(--ink);
-    border-radius: 6px;
+  .rp-logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .rp-logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
     display: flex; align-items: center; justify-content: center;
   }
-  .rr-logo-name {
-    font-family: 'Syne', sans-serif;
-    font-size: 14px; font-weight: 700;
-    letter-spacing: 0.05em; text-transform: uppercase;
-    color: var(--ink);
+  .rp-logo-name {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    letter-spacing: 0.04em;
   }
 
-  .rr-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 0;
+  .rp-body { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; position: relative; }
+
+  .rp-deco { position: absolute; border-radius: 50%; pointer-events: none; }
+  .rp-deco-1 {
+    width: 12px; height: 12px; top: 2%; right: 8%;
+    background: var(--cyan);
+    box-shadow: 0 0 20px 4px rgba(6,182,212,0.5);
+    animation: floatSlow 6.5s ease-in-out infinite;
+  }
+  .rp-deco-2 {
+    width: 28px; height: 28px; bottom: 6%; right: 16%;
+    border: 1.5px solid rgba(236,72,153,0.45); background: transparent;
+    animation: floatSlow 8s ease-in-out infinite; animation-delay: -3s;
   }
 
-  .rr-tag {
+  .rp-tag {
     display: inline-flex; align-items: center; gap: 7px;
     font-size: 10.5px; font-weight: 500;
     letter-spacing: 0.13em; text-transform: uppercase;
-    color: var(--ink-55); margin-bottom: 16px;
+    color: var(--txt-2); margin-bottom: 16px;
     animation: fadeUp 0.45s 0.1s ease both;
   }
-  .rr-dot {
-    width: 5px; height: 5px; border-radius: 50%;
-    background: var(--red); flex-shrink: 0;
+  .rp-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    flex-shrink: 0;
     animation: pulse 2.5s ease-in-out infinite;
   }
-  .rr-dash { width: 22px; height: 1px; background: var(--red); flex-shrink: 0; }
 
-  .rr-h1 {
+  .rp-h1 {
     font-family: 'Syne', sans-serif;
     font-size: clamp(30px, 3.4vw, 48px);
-    font-weight: 800; line-height: 0.96;
-    letter-spacing: -0.03em; color: var(--ink);
+    font-weight: 800; line-height: 0.98;
+    letter-spacing: -0.03em;
     margin-bottom: 16px;
     animation: fadeUp 0.45s 0.17s ease both;
   }
-  .rr-h1 .hollow {
-    -webkit-text-stroke: 1.5px var(--ink);
-    color: transparent;
+  .rp-h1 .grad {
+    background: linear-gradient(120deg, var(--purple), var(--pink) 55%, var(--blue));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
   }
 
-  .rr-rule {
-    width: 100%; height: 1px;
-    background: var(--border-md);
-    margin-bottom: 14px;
-    transform-origin: left;
+  .rp-rule {
+    width: 100%; height: 1px; background: var(--border-md);
+    margin-bottom: 14px; transform-origin: left;
     animation: lineGrow 0.7s 0.28s ease both;
   }
 
-  .rr-p {
-    font-size: 13px; color: var(--ink-55);
+  .rp-p {
+    font-size: 13px; color: var(--txt-2);
     line-height: 1.72; max-width: 290px;
     font-weight: 300; margin-bottom: 22px;
     animation: fadeUp 0.45s 0.24s ease both;
   }
 
-  /* Steps list */
-  .rr-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    animation: fadeUp 0.45s 0.32s ease both;
-    flex-shrink: 0;
-  }
-  .rr-step {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .rr-step-num {
-    font-family: 'Syne', sans-serif;
-    font-size: 11px; font-weight: 700;
-    letter-spacing: 0.06em;
-    color: var(--white);
-    background: var(--ink);
-    width: 22px; height: 22px;
-    border-radius: 6px;
+  .rp-steps { display: flex; flex-direction: column; gap: 12px; animation: fadeUp 0.45s 0.32s ease both; flex-shrink: 0; }
+  .rp-step { display: flex; align-items: flex-start; gap: 12px; }
+  .rp-step-num {
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.06em; color: var(--white);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--border-md);
+    width: 22px; height: 22px; border-radius: 7px;
     display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    margin-top: 1px;
+    flex-shrink: 0; margin-top: 1px;
   }
-  .rr-step-text {
-    font-size: 13px;
-    color: var(--ink-55);
-    line-height: 1.5;
-    font-weight: 300;
-  }
-  .rr-step-text strong {
-    color: var(--ink);
-    font-weight: 500;
-    display: block;
-    font-size: 13px;
-  }
+  .rp-step-text { font-size: 13px; color: var(--txt-2); line-height: 1.5; font-weight: 300; }
+  .rp-step-text strong { color: var(--white); font-weight: 500; display: block; font-size: 13px; }
 
-  .rr-copy {
-    font-size: 11px; color: var(--ink-55);
-    font-weight: 300; flex-shrink: 0;
-    animation: fadeIn 0.5s 0.4s ease both;
-  }
+  .rp-copy { font-size: 11px; color: var(--txt-3); font-weight: 300; flex-shrink: 0; animation: fadeIn 0.5s 0.4s ease both; }
 
   /* RIGHT */
-  .rr-right {
-    position: relative; z-index: 2;
-    display: flex; align-items: center; justify-content: center;
-    padding: 36px 48px;
-    overflow-y: auto;
-  }
+  .rp-right { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 36px 48px; overflow-y: auto; }
 
-  .rr-form {
-    width: 100%; max-width: 380px;
+  .rp-card {
+    width: 100%; max-width: 400px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-md);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 30px 30px 32px;
+    box-shadow: 0 30px 70px -20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
     animation: fadeIn 0.5s 0.12s ease both;
-    padding: 4px 0;
   }
 
-  .rr-eyebrow {
+  .rp-eyebrow {
     font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--ink-55); font-weight: 500;
+    color: var(--txt-2); font-weight: 500;
     margin-bottom: 9px;
     display: flex; align-items: center; gap: 8px;
   }
-  .rr-eyebrow i { width: 18px; height: 1px; background: var(--border-md); display: inline-block; }
+  .rp-eyebrow i { width: 18px; height: 1px; background: var(--border-md); display: inline-block; }
 
-  .rr-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 26px; font-weight: 700;
-    color: var(--ink); letter-spacing: -0.02em;
-    margin-bottom: 4px;
+  .rp-title {
+    font-family: 'Syne', sans-serif; font-size: 25px; font-weight: 700;
+    letter-spacing: -0.02em; margin-bottom: 4px;
     animation: fadeUp 0.4s 0.22s ease both;
   }
-  .rr-sub {
-    font-size: 13px; color: var(--ink-55); font-weight: 300;
-    margin-bottom: 22px;
-    animation: fadeUp 0.4s 0.28s ease both;
-  }
+  .rp-sub { font-size: 13px; color: var(--txt-2); font-weight: 300; margin-bottom: 22px; animation: fadeUp 0.4s 0.28s ease both; }
 
-  /* Two-col grid for name + username */
-  .rr-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
+  .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-  .rr-field { margin-bottom: 14px; }
-  .rr-field.anim-1{animation:fadeUp 0.4s 0.30s ease both;}
-  .rr-field.anim-2{animation:fadeUp 0.4s 0.36s ease both;}
-  .rr-field.anim-3{animation:fadeUp 0.4s 0.42s ease both;}
-  .rr-field.anim-4{animation:fadeUp 0.4s 0.48s ease both;}
-  .rr-field.anim-5{animation:fadeUp 0.4s 0.54s ease both;}
+  .rp-field { margin-bottom: 14px; }
+  .rp-field.anim-1 { animation: fadeUp 0.4s 0.30s ease both; }
+  .rp-field.anim-2 { animation: fadeUp 0.4s 0.36s ease both; }
+  .rp-field.anim-3 { animation: fadeUp 0.4s 0.42s ease both; }
+  .rp-field.anim-4 { animation: fadeUp 0.4s 0.48s ease both; }
+  .rp-field.anim-5 { animation: fadeUp 0.4s 0.54s ease both; }
 
-  .rr-label {
+  .rp-label {
     display: flex; justify-content: space-between; align-items: center;
     font-size: 10.5px; font-weight: 500;
     letter-spacing: 0.07em; text-transform: uppercase;
-    color: var(--ink); margin-bottom: 7px;
+    color: var(--white); margin-bottom: 7px;
   }
-  .rr-label-hint {
-    color: var(--ink-55);
-    font-size: 10px;
-    letter-spacing: 0;
-    text-transform: none;
-    font-weight: 400;
+  .rp-label-hint {
+    color: var(--txt-2); font-size: 10px;
+    letter-spacing: 0; text-transform: none; font-weight: 400;
   }
 
-  .rr-iw { position: relative; }
-  .rr-iw svg {
-    position: absolute; left: 13px; top: 50%;
-    transform: translateY(-50%);
-    opacity: 0.26; pointer-events: none; transition: opacity 0.2s;
+  .rp-iw { position: relative; }
+  .rp-iw svg {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    opacity: 0.4; pointer-events: none; transition: opacity 0.2s, color 0.2s;
+    color: var(--txt-2);
   }
-  .rr-iw:focus-within svg { opacity: 0.6; }
+  .rp-iw:focus-within svg { opacity: 0.9; color: var(--pink); }
 
-  .rr-input {
+  .rp-input {
     width: 100%; height: 44px;
     padding: 0 13px 0 38px;
     border: 1px solid var(--border-md);
-    border-radius: 10px;
-    background: rgba(255,255,255,0.78);
-    backdrop-filter: blur(8px);
+    border-radius: 11px;
+    background: rgba(255,255,255,0.04);
     font-family: 'Outfit', sans-serif;
-    font-size: 14px; font-weight: 400; color: var(--ink);
-    outline: none;
-    transition: border-color 0.16s, box-shadow 0.16s;
+    font-size: 14px; font-weight: 400; color: var(--white);
+    outline: none; transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
   }
-  .rr-input::placeholder { color: rgba(13,13,13,0.2); }
-  .rr-input:focus {
-    border-color: var(--ink);
-    box-shadow: 0 0 0 3px var(--ink-10);
-    background: #fff;
+  .rp-input::placeholder { color: rgba(255,255,255,0.25); }
+  .rp-input:focus {
+    border-color: rgba(236,72,153,0.55);
+    box-shadow: 0 0 0 3px rgba(236,72,153,0.14);
+    background: rgba(255,255,255,0.06);
   }
-  .rr-input.no-icon { padding-left: 13px; }
+  .rp-input.no-icon { padding-left: 13px; }
 
-  /* Password strength */
-  .rr-strength {
-    margin-top: 6px;
-    display: flex;
-    gap: 3px;
-  }
-  .rr-seg {
-    flex: 1; height: 2px; border-radius: 2px;
-    background: var(--border-md);
-    transition: background 0.25s;
-  }
-  .rr-seg.s1 { background: #d63a2f; }
-  .rr-seg.s2 { background: #e07a30; }
-  .rr-seg.s3 { background: #c8a84a; }
-  .rr-seg.s4 { background: #2a7a4a; }
+  .rp-strength { margin-top: 6px; display: flex; gap: 3px; }
+  .rp-seg { flex: 1; height: 2px; border-radius: 2px; background: var(--border-md); transition: background 0.25s; }
+  .rp-seg.s1 { background: var(--red); }
+  .rp-seg.s2 { background: var(--orange); }
+  .rp-seg.s3 { background: var(--yellow); }
+  .rp-seg.s4 { background: var(--green); }
 
-  .rr-hint {
-    font-size: 11px; margin-top: 4px;
-    font-weight: 400; letter-spacing: 0.01em;
-  }
-
-  /* Match indicator */
-  .rr-match {
-    font-size: 11px; margin-top: 4px;
-    font-weight: 400;
-  }
-
-  .rr-btn {
+  .rp-btn {
     width: 100%; height: 48px; margin-top: 4px;
-    border: none; border-radius: 10px;
-    background: var(--ink); color: #fff;
-    font-family: 'Syne', sans-serif;
-    font-size: 13px; font-weight: 600;
-    letter-spacing: 0.07em; text-transform: uppercase;
-    cursor: pointer;
+    border: none; border-radius: 11px;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: #fff;
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.07em; text-transform: uppercase; cursor: pointer;
     display: flex; align-items: center; justify-content: center; gap: 10px;
-    transition: background 0.16s, transform 0.12s, box-shadow 0.16s;
+    transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
     animation: fadeUp 0.4s 0.58s ease both;
   }
-  .rr-btn:hover:not(:disabled) {
-    background: #1e1e1e;
+  .rp-btn:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 8px 22px rgba(13,13,13,0.2);
+    box-shadow: 0 10px 26px -6px rgba(236,72,153,0.5);
+    filter: brightness(1.06);
   }
-  .rr-btn:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
-  .rr-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+  .rp-btn:active:not(:disabled) { transform: translateY(0); }
+  .rp-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  .rr-ring {
+  .rp-ring {
     width: 20px; height: 20px; border-radius: 50%;
-    border: 1.5px solid rgba(255,255,255,0.28);
+    border: 1.5px solid rgba(255,255,255,0.3);
     display: flex; align-items: center; justify-content: center;
   }
-  .rr-spinner {
+  .rp-spinner {
     width: 17px; height: 17px;
-    border: 2px solid rgba(255,255,255,0.22);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: spin 0.65s linear infinite;
+    border: 2px solid rgba(255,255,255,0.28); border-top-color: #fff;
+    border-radius: 50%; animation: spin 0.65s linear infinite;
   }
 
-  .rr-sep {
-    display: flex; align-items: center; gap: 10px;
-    margin: 16px 0;
-    animation: fadeUp 0.4s 0.62s ease both;
-  }
-  .rr-sep-l { flex: 1; height: 1px; background: var(--border); }
-  .rr-sep-t {
-    font-size: 10.5px; letter-spacing: 0.09em;
-    text-transform: uppercase; color: var(--ink-55); white-space: nowrap;
-  }
+  .rp-sep { display: flex; align-items: center; gap: 10px; margin: 16px 0; animation: fadeUp 0.4s 0.62s ease both; }
+  .rp-sep-l { flex: 1; height: 1px; background: var(--border); }
+  .rp-sep-t { font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--txt-2); white-space: nowrap; }
 
-  .rr-footer {
-    text-align: center; font-size: 13px; color: var(--ink-55);
-    animation: fadeUp 0.4s 0.66s ease both;
-  }
-  .rr-footer a {
-    color: var(--ink); text-decoration: none; font-weight: 600;
+  .rp-footer { text-align: center; font-size: 13px; color: var(--txt-2); animation: fadeUp 0.4s 0.66s ease both; }
+  .rp-footer a {
+    color: var(--white); text-decoration: none; font-weight: 600;
     border-bottom: 1px solid var(--border-md); padding-bottom: 1px;
     transition: border-color 0.15s;
   }
-  .rr-footer a:hover { border-color: var(--ink); }
+  .rp-footer a:hover { border-color: var(--pink); }
 
-  /* Mobile */
   @media (max-width: 768px) {
     html, body, #root { overflow: auto; }
-    .rr-root { height: auto; min-height: 100dvh; grid-template-columns: 1fr; }
-    .rr-left { border-right: none; border-bottom: 1px solid var(--border-md); padding: 28px 20px 24px; }
-    .rr-right { padding: 28px 20px 44px; overflow-y: visible; }
-    .rr-h1 { font-size: 34px; }
-    .rr-form { max-width: 100%; }
-    .rr-title { font-size: 22px; }
-    .b3 { display: none; }
+    .rp-root { height: auto; min-height: 100dvh; grid-template-columns: 1fr; }
+    .rp-left { border-right: none; border-bottom: 1px solid var(--border); padding: 28px 20px 24px; }
+    .rp-right { padding: 28px 20px 44px; overflow-y: visible; }
+    .rp-h1 { font-size: 34px; }
+    .rp-card { max-width: 100%; }
+    .rp-title { font-size: 22px; }
+    .rp-deco { display: none; }
   }
   @media (max-width: 400px) {
-    .rr-left { padding: 22px 16px 20px; }
-    .rr-right { padding: 22px 16px 36px; }
-    .rr-h1 { font-size: 28px; }
-    .rr-grid { grid-template-columns: 1fr; }
+    .rp-left { padding: 22px 16px 20px; }
+    .rp-right { padding: 22px 16px 36px; }
+    .rp-h1 { font-size: 28px; }
+    .rp-grid { grid-template-columns: 1fr; }
+    .rp-card { padding: 24px 18px 26px; }
   }
 `;
 
@@ -406,10 +334,10 @@ function getStrength(pw) {
 
 const strengthMeta = [
   null,
-  { label: "Too weak", color: "#d63a2f" },
-  { label: "Getting there", color: "#e07a30" },
-  { label: "Almost solid", color: "#c8a84a" },
-  { label: "Strong", color: "#2a7a4a" },
+  { label: "Too weak", color: "#f15a52" },
+  { label: "Getting there", color: "#f0974b" },
+  { label: "Almost solid", color: "#e0c25c" },
+  { label: "Strong", color: "#34d399" },
 ];
 
 export default function Register() {
@@ -439,7 +367,6 @@ export default function Register() {
 
   const up = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
-  // Icon components
   const IconUser = () => (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
@@ -465,57 +392,57 @@ export default function Register() {
   return (
     <>
       <style>{css}</style>
-      <div className="rr-root">
+      <div className="rp-root">
 
-        {/* Blobs */}
-        <div className="rr-blobs" aria-hidden="true">
-          <div className="rr-blob b1" />
-          <div className="rr-blob b2" />
-          <div className="rr-blob b3" />
+        <div className="rp-shapes" aria-hidden="true">
+          <div className="rp-shape rp-shape-l" />
+          <div className="rp-shape rp-shape-r" />
         </div>
+        <div className="rp-grain" aria-hidden="true" />
 
         {/* LEFT */}
-        <div className="rr-left">
-          <div className="rr-logo">
-            <div className="rr-logo-mark">
+        <div className="rp-left">
+          <div className="rp-logo">
+            <div className="rp-logo-mark">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <rect x="1" y="1" width="5" height="5" fill="white"/>
-                <rect x="8" y="1" width="5" height="5" fill="white" opacity="0.42"/>
-                <rect x="1" y="8" width="5" height="5" fill="white" opacity="0.42"/>
+                <rect x="8" y="1" width="5" height="5" fill="white" opacity="0.5"/>
+                <rect x="1" y="8" width="5" height="5" fill="white" opacity="0.5"/>
                 <rect x="8" y="8" width="5" height="5" fill="white"/>
               </svg>
             </div>
-            <span className="rr-logo-name">DevFolio</span>
+            <span className="rp-logo-name">DevFolio</span>
           </div>
 
-          <div className="rr-body">
-            <div className="rr-tag">
-              <span className="rr-dot" />
-              <span className="rr-dash" />
+          <div className="rp-body">
+            <span className="rp-deco rp-deco-1" />
+            <span className="rp-deco rp-deco-2" />
+
+            <div className="rp-tag">
+              <span className="rp-dot" />
               Create Account
             </div>
 
-            <h1 className="rr-h1">
+            <h1 className="rp-h1">
               Build your<br />
-              <span className="hollow">portfolio</span><br />
-              today.
+              <span className="grad">portfolio today.</span>
             </h1>
 
-            <div className="rr-rule" />
+            <div className="rp-rule" />
 
-            <p className="rr-p">
+            <p className="rp-p">
               Join 12,000+ creators who showcase their best work and land opportunities through DevFolio.
             </p>
 
-            <div className="rr-steps">
+            <div className="rp-steps">
               {[
                 { n: "01", title: "Fill in your details", desc: "Name, username & email" },
                 { n: "02", title: "Set a secure password", desc: "Keep your account safe" },
                 { n: "03", title: "Start building", desc: "Your portfolio goes live instantly" },
               ].map((s) => (
-                <div key={s.n} className="rr-step">
-                  <div className="rr-step-num">{s.n}</div>
-                  <div className="rr-step-text">
+                <div key={s.n} className="rp-step">
+                  <div className="rp-step-num">{s.n}</div>
+                  <div className="rp-step-text">
                     <strong>{s.title}</strong>
                     {s.desc}
                   </div>
@@ -524,94 +451,90 @@ export default function Register() {
             </div>
           </div>
 
-          <div className="rr-copy">© 2025 DevFolio. All rights reserved.</div>
+          <div className="rp-copy">© 2025 DevFolio. All rights reserved.</div>
         </div>
 
         {/* RIGHT */}
-        <div className="rr-right">
-          <div className="rr-form">
-            <div className="rr-eyebrow"><i />Create account</div>
-            <div className="rr-title">Get started free</div>
-            <div className="rr-sub">No credit card required.</div>
+        <div className="rp-right">
+          <div className="rp-card">
+            <div className="rp-eyebrow"><i />Create account</div>
+            <div className="rp-title">Get started free</div>
+            <div className="rp-sub">No credit card required.</div>
 
-            {/* Name + Username */}
-            <div className="rr-grid">
-              <div className="rr-field anim-1">
-                <label className="rr-label" htmlFor="name">Full Name</label>
-                <div className="rr-iw">
+            <div className="rp-grid">
+              <div className="rp-field anim-1">
+                <label className="rp-label" htmlFor="name">Full Name</label>
+                <div className="rp-iw">
                   <IconUser />
-                  <input id="name" className="rr-input" type="text" placeholder="Jane Smith"
+                  <input id="name" className="rp-input" type="text" placeholder="Jane Smith"
                     value={form.name} onChange={up("name")} autoComplete="name" />
                 </div>
               </div>
-              <div className="rr-field anim-2">
-                <label className="rr-label" htmlFor="username">Username</label>
-                <div className="rr-iw">
+              <div className="rp-field anim-2">
+                <label className="rp-label" htmlFor="username">Username</label>
+                <div className="rp-iw">
                   <IconHash />
-                  <input id="username" className="rr-input" type="text" placeholder="jane_dev"
+                  <input id="username" className="rp-input" type="text" placeholder="jane_dev"
                     value={form.username} onChange={up("username")} autoComplete="username" />
                 </div>
               </div>
             </div>
 
-            {/* Email */}
-            <div className="rr-field anim-3">
-              <label className="rr-label" htmlFor="email">Email</label>
-              <div className="rr-iw">
+            <div className="rp-field anim-3">
+              <label className="rp-label" htmlFor="email">Email</label>
+              <div className="rp-iw">
                 <IconAt />
-                <input id="email" className="rr-input" type="email" placeholder="jane@example.com"
+                <input id="email" className="rp-input" type="email" placeholder="jane@example.com"
                   value={form.email} onChange={up("email")} autoComplete="email" />
               </div>
             </div>
 
-            {/* Password */}
-            <div className="rr-field anim-4">
-              <label className="rr-label" htmlFor="password">
+            <div className="rp-field anim-4">
+              <label className="rp-label" htmlFor="password">
                 Password
                 {meta && (
-                  <span className="rr-label-hint" style={{ color: meta.color }}>{meta.label}</span>
+                  <span className="rp-label-hint" style={{ color: meta.color }}>{meta.label}</span>
                 )}
               </label>
-              <div className="rr-iw">
+              <div className="rp-iw">
                 <IconLock />
-                <input id="password" className="rr-input" type="password" placeholder="Min. 8 characters"
+                <input id="password" className="rp-input" type="password" placeholder="Min. 8 characters"
                   value={form.password} onChange={up("password")} autoComplete="new-password" />
               </div>
               {form.password.length > 0 && (
-                <div className="rr-strength">
+                <div className="rp-strength">
                   {[1,2,3,4].map((i) => (
                     <div
                       key={i}
-                      className={`rr-seg${i <= pwStrength ? " s" + pwStrength : ""}`}
+                      className={`rp-seg${i <= pwStrength ? " s" + pwStrength : ""}`}
                     />
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Confirm password */}
-            <div className="rr-field anim-5">
-              <label className="rr-label" htmlFor="confirm">
+            <div className="rp-field anim-5">
+              <label className="rp-label" htmlFor="confirm">
                 Confirm Password
                 {passwordsMatch && (
-                  <span className="rr-label-hint" style={{ color: "var(--green)" }}>✓ Matches</span>
+                  <span className="rp-label-hint" style={{ color: "var(--green)" }}>✓ Matches</span>
                 )}
                 {passwordsMismatch && (
-                  <span className="rr-label-hint" style={{ color: "var(--red)" }}>✗ No match</span>
+                  <span className="rp-label-hint" style={{ color: "var(--red)" }}>✗ No match</span>
                 )}
               </label>
-              <div className="rr-iw">
+              <div className="rp-iw">
                 <IconLock />
-                <input id="confirm" className="rr-input" type="password" placeholder="Repeat password"
+                <input id="confirm" className="rp-input" type="password" placeholder="Repeat password"
                   value={form.confirmPassword} onChange={up("confirmPassword")} autoComplete="new-password" />
               </div>
             </div>
 
-            <button className="rr-btn" onClick={handleRegister} disabled={loading}>
-              {loading ? <div className="rr-spinner" /> : (
+            <button className="rp-btn" onClick={handleRegister} disabled={loading}>
+              {loading ? <div className="rp-spinner" /> : (
                 <>
                   Create Account
-                  <div className="rr-ring">
+                  <div className="rp-ring">
                     <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M2 5h6M5 2l3 3-3 3"/>
                     </svg>
@@ -620,13 +543,13 @@ export default function Register() {
               )}
             </button>
 
-            <div className="rr-sep">
-              <div className="rr-sep-l" />
-              <div className="rr-sep-t">Already have an account?</div>
-              <div className="rr-sep-l" />
+            <div className="rp-sep">
+              <div className="rp-sep-l" />
+              <div className="rp-sep-t">Already have an account?</div>
+              <div className="rp-sep-l" />
             </div>
 
-            <div className="rr-footer">
+            <div className="rp-footer">
               <Link to="/login">Sign in instead →</Link>
             </div>
           </div>

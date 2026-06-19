@@ -15,6 +15,8 @@ exports.createPortfolio = async(req,res) => {
             education:req.body.education,
             experience:req.body.experience,
             achievements:req.body.achievements,
+            careerObjective:req.body.careerObjective,
+            resume:req.file?.path,
             template:req.body.template
         });
         res.status(201).json(portfolio);

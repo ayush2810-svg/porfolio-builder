@@ -14,6 +14,8 @@ import Profile from "./pages/Profile";
 import AccountSet from "./pages/Accountset";
 import Subscription from "./pages/Subscription";
 import TemplateSelector from "./pages/TemplateSelector";
+import Resume from "./pages/Resume";
+import ResumeStudio from "./pages/ResumeStudio";
 
 function App() {
   return (
@@ -59,6 +61,12 @@ function App() {
           <MainLayout>
             <TemplateSelector/>
           </MainLayout>}/>
+        <Route path="/resume" element={
+          <MainLayout>
+            <Resume/>
+          </MainLayout>
+        }/>
+        <Route path="/resume/edit/:id" element={<ResumeStudio/>}/>
       </Routes>
     </Router>
   )

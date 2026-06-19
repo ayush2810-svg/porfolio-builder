@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useState } from "react";
 
 /* ─────────────────────────────────────────────
    CSS
@@ -7,129 +8,136 @@ import { useNavigate, useLocation } from "react-router-dom";
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap');
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  @keyframes fadeUp   { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
-  @keyframes fadeIn   { from{opacity:0} to{opacity:1} }
-  @keyframes drift    { 0%,100%{transform:translate(0,0) scale(1)} 40%{transform:translate(28px,-18px) scale(1.05)} 70%{transform:translate(-18px,14px) scale(0.97)} }
-  @keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:0.22} }
-  @keyframes shimmer  { 0%{background-position:-200% center} 100%{background-position:200% center} }
-  @keyframes spin     { to{transform:rotate(360deg)} }
-  @keyframes lineGrow { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+@keyframes fadeUp   { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+@keyframes drift    { 0%,100%{transform:translate(0,0) scale(1) rotate(0deg)} 40%{transform:translate(28px,-18px) scale(1.05) rotate(6deg)} 70%{transform:translate(-18px,14px) scale(0.97) rotate(-4deg)} }
+@keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:0.22} }
+@keyframes shimmer  { 0%{background-position:-200% center} 100%{background-position:200% center} }
+@keyframes spin     { to{transform:rotate(360deg)} }
+@keyframes lineGrow { from{transform:scaleX(0)} to{transform:scaleX(1)} }
 
-  html, body, #root { height:100% }
+html, body, #root { height:100% }
 
-  :root {
-    --ink:       #0d0d0d;
-    --ink-55:    rgba(13,13,13,0.55);
-    --ink-10:    rgba(13,13,13,0.07);
-    --ink-06:    rgba(13,13,13,0.05);
-    --white:     #ffffff;
-    --off:       #ffffff;
-    --red:       #d63a2f;
-    --border:    rgba(13,13,13,0.09);
-    --border-md: rgba(13,13,13,0.13);
-    --sidebar-w: 220px;
-  }
+:root {
+  --bg:        #0f172a;
+  --purple:    #8b5cf6;
+  --pink:      #ec4899;
+  --blue:      #3b82f6;
+  --cyan:      #06b6d4;
+  --white:     #ffffff;
+  --txt-2:     rgba(255,255,255,0.62);
+  --txt-3:     rgba(255,255,255,0.38);
+  --border:    rgba(255,255,255,0.09);
+  --border-md: rgba(255,255,255,0.14);
+  --glass:     rgba(255,255,255,0.05);
+  --glass-hi:  rgba(255,255,255,0.08);
+  --sidebar-w: 220px;
+}
 
-  /* ── Sidebar ── */
-  .sidebar {
-    width: var(--sidebar-w);
-    flex-shrink: 0;
-    height: 100dvh;
-    background: rgb(255, 255, 255);
-    border-right: 1px solid var(--border-md);
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    z-index: 10;
-    padding: 0;
-  }
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  height: 100dvh;
+  background: rgba(15,23,42,0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 10;
+  padding: 0;
+  color: var(--white);
+}
 
-  .sidebar-logo {
-    display: flex; align-items: center; gap: 10px;
-    padding: 22px 20px 18px;
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .sidebar-logo-mark {
-    width: 28px; height: 28px;
-    background: var(--ink); border-radius: 7px;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
-  .sidebar-logo-name {
-    font-family: 'Syne', sans-serif;
-    font-size: 14px; font-weight: 700;
-    letter-spacing: 0.05em; text-transform: uppercase;
-    color: var(--ink);
-  }
+.sidebar-logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sidebar-logo-mark {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.sidebar-logo-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--white);
+}
 
-  .sidebar-section {
-    padding: 16px 12px 8px;
-    flex: 1;
-    overflow-y: auto;
-  }
+.sidebar-section {
+  padding: 16px 12px 8px;
+  flex: 1;
+  overflow-y: auto;
+}
 
-  .sidebar-group-label {
-    font-size: 9.5px; font-weight: 600;
-    letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--ink-55); padding: 0 8px;
-    margin-bottom: 6px; margin-top: 12px;
-  }
-  .sidebar-group-label:first-child { margin-top: 0; }
+.sidebar-group-label {
+  font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--txt-3); padding: 0 8px;
+  margin-bottom: 6px; margin-top: 12px;
+}
+.sidebar-group-label:first-child { margin-top: 0; }
 
-  .sidebar-link {
-    display: flex; align-items: center; gap: 10px;
-    padding: 9px 10px;
-    border-radius: 9px;
-    font-size: 13px; font-weight: 400;
-    color: var(--ink-55);
-    cursor: pointer;
-    transition: background 0.13s, color 0.13s;
-    text-decoration: none;
-    margin-bottom: 2px;
-    border: none; background: transparent;
-    width: 100%; text-align: left;
-  }
-  .sidebar-link:hover { background: var(--ink-06); color: var(--ink); }
-  .sidebar-link.active {
-    background: var(--ink);
-    color: #fff;
-    font-weight: 500;
-  }
-  .sidebar-link svg { flex-shrink: 0; opacity: 0.7; }
-  .sidebar-link.active svg { opacity: 1; }
+.sidebar-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 13px; font-weight: 400;
+  color: var(--txt-2);
+  cursor: pointer;
+  transition: background 0.13s, color 0.13s;
+  text-decoration: none;
+  margin-bottom: 2px;
+  border: none; background: transparent;
+  width: 100%; text-align: left;
+}
+.sidebar-link:hover { background: var(--glass); color: var(--white); }
+.sidebar-link.active {
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  color: #fff;
+  font-weight: 500;
+}
+.sidebar-link svg { flex-shrink: 0; opacity: 0.7; }
+.sidebar-link.active svg { opacity: 1; }
 
-  .sidebar-bottom {
-    padding: 14px 12px;
-    border-top: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .sidebar-user {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 10px; border-radius: 9px;
-    cursor: pointer;
-    transition: background 0.13s;
-  }
-  .sidebar-user:hover { background: var(--ink-06); }
-  .sidebar-avatar {
-    width: 30px; height: 30px; border-radius: 8px;
-    background: var(--ink);
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Syne', sans-serif;
-    font-size: 12px; font-weight: 700; color: #fff;
-    flex-shrink: 0;
-  }
-  .sidebar-user-info { min-width: 0; }
-  .sidebar-user-name {
-    font-size: 12.5px; font-weight: 500; color: var(--ink);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .sidebar-user-role {
-    font-size: 10.5px; color: var(--ink-55);
-    white-space: nowrap;
-  }
+.sidebar-bottom {
+  padding: 14px 12px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sidebar-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.13s;
+}
+.sidebar-user:hover { background: var(--glass); }
+.sidebar-avatar {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.sidebar-user-info { min-width: 0; }
+.sidebar-user-name {
+  font-size: 12.5px; font-weight: 500; color: var(--white);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sidebar-user-role {
+  font-size: 10.5px; color: var(--txt-2);
+  white-space: nowrap;
+}
   `;
 
 /* ─────────────────────────────────────────────
@@ -161,7 +169,7 @@ const NAV = [
   { group: "Main",    links: [
     { path: "/dashboard",           label: "Home",      icon: "home" },
     { path: "/select-template", label: "Templates", icon: "templates" },
-    { path: "/dashboard/resume",    label: "Résumé",    icon: "resume" },
+    { path: "/resume",    label: "Résumé",    icon: "resume" },
     { path: "/my-portfolios", label: "Portfolio", icon: "portfolio" },
   ]},
   { group: "Account", links: [
@@ -202,6 +210,7 @@ try {
             <span className="sidebar-logo-name">DevFolio</span>
           </div>
 
+          
           <div className="sidebar-section">
             {NAV.map(group => (
               <div key={group.group}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import API from "../services/api";
-import neo from "../template/modern/Neo";
+import templates from "../Templatedata/templates";
 
 function PortfolioView() {
   const { id } = useParams();
@@ -33,6 +33,7 @@ function PortfolioView() {
 
   const safedata = {
     ...portfolio,
+    name: portfolio.title,
     skills:portfolio.skills ||{
       technical:[],
       nonTechnical: [],
@@ -41,12 +42,13 @@ function PortfolioView() {
     projects:portfolio.projects || [],
     contact:portfolio.contact || {}
   };
-  switch (portfolio.template) { 
-    case "neo":
-      return <Neo {...safedata} />;
-      default:
-        return <div>Unknown template</div>;
+  const currentTemplates = templates.find(t=>t.id === portfolio.template);
+  const TemplateComponent = currentTemplates?.component;
+  if(!TemplateComponent){
+    return <div>Unknown template</div>
   }
+  console.log("PORTFOLIO DATA:", portfolio);
+  return <TemplateComponent {...safedata} />;
 }
 
 export default PortfolioView;

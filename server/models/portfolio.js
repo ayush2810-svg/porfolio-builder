@@ -38,11 +38,8 @@ const PortfolioSchema = new mongoose.Schema(
             linkedin: String,
         },
         education:[{
-            institution:String,
-            degree:String,
-            fieldOfStudy:String,
-            startYear:Number,
-            endYear:Number
+            type: String,
+            default:""
         }],
         resume:{
             type:String
@@ -57,12 +54,25 @@ const PortfolioSchema = new mongoose.Schema(
             unique: true
         },
         experience:[{
-            company:String,
-            role:String,
-            duration:String,
-            description:String
+            type:String,
+            default:""
         }],
-        achievements:[String],
+        achievements:[{
+            type:String,
+            default:""
+        }],
+        careerObjective:[{
+            type:String,
+            default:""
+        }],
+        certifications:[{
+            type:String,
+            default:""
+        }],
+        languages:[{
+            type:String,
+            default:""
+        }],
 
         theme: {
             primaryColor: String,
