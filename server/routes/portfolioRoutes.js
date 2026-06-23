@@ -4,7 +4,10 @@ const {createPortfolio, getMyPortfolios, deletePortfolio, updatePortfolio, getPo
 const upload = require("../upload");
 const authMiddleware = require("../middleware/authMiddleware");
 
-router.post("/create", authMiddleware, upload.single("profileImage"), createPortfolio);
+router.post("/create", authMiddleware, upload.fields([
+  { name:"profileImage", maxCount:1 },
+  { name:"resume", maxCount:1 }
+]), createPortfolio);
 router.get("/my-portfolio", authMiddleware, getMyPortfolios);
 router.delete("/delete/:id", authMiddleware, deletePortfolio);
 router.put("/update/:id", authMiddleware, updatePortfolio);

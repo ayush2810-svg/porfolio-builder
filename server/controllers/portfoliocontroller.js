@@ -7,17 +7,18 @@ exports.createPortfolio = async(req,res) => {
             user:req.user.id,
             title:req.body.title,
             description:req.body.description,
-            profileImage:req.file?.path,
+            profileImage:req.files?.image?.[0]? `http://localhost:5000/uploads/${req.file.image[0].filename}`:"",
+            resume:req.files?.resume?.[0]?  `http://localhost:5000/uploads/${req.files.resume[0].filename}`: "",
             location:req.body.location,
             projects:JSON.parse(req.body.projects),
             skills:JSON.parse(req.body.skills),
             contact:JSON.parse(req.body.contact),
-            education:req.body.education,
-            experience:req.body.experience,
-            achievements:req.body.achievements,
+            education:JSON.parse(req.body.education || "[]"),
+            experience:JSON.parse(req.body.experience || "[]"),
+            achievements:JSON.parse(req.body.achievements || "[]"),
             careerObjective:req.body.careerObjective,
-            resume:req.file?.path,
-            template:req.body.template
+            template:req.body.template,
+            certifications:req.body.certifications
         });
         res.status(201).json(portfolio);
         

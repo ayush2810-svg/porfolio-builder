@@ -31,7 +31,8 @@ const generateResume = async (req, res)=>{
             education:portfolio.education,
             experience:portfolio.experience,
             achievements:portfolio.achievements,
-            languages:portfolio.languages
+            languages:portfolio.languages,
+            certifications:portfolio.certifications
         });
         console.log("skills:", portfolio.skills)
         console.log(JSON.stringify(portfolio.skills, null, 2));
@@ -40,6 +41,26 @@ const generateResume = async (req, res)=>{
         res.status(500).json({error:error.message});        
     }
 };
+
+const createResume = async(req, res) => {
+    try {
+        const resume = await Resume.create({
+            user:req.user.id,
+            fullname:"",
+            summary:"",
+            skills:[],
+            projects:[],
+            education:[],
+            experience:[],
+            achievements:[],
+            languages:[],
+            template:"template1"
+        });
+        res.status(201).json({resume});
+    } catch (error) {
+        res.status(500).json({error:error.message});
+    }
+}
 const getResume = async (req, res)=>{
     try{
 
@@ -109,4 +130,4 @@ const updateResume = async(req, res) =>{
     }
 }
 
-module.exports = {generateResume, getResume, deleteResume, getResumeById, updateResume}
+module.exports = {generateResume,createResume, getResume, deleteResume, getResumeById, updateResume}

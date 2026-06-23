@@ -149,6 +149,7 @@ html, body, #root { height:100%; overflow:hidden; }
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   padding: 9px 12px;
+  margin-bottom:15px;
 }
 .vb-input::placeholder, .vb-textarea::placeholder { color: rgba(255,255,255,0.25); }
 .vb-input:focus, .vb-textarea:focus, .vb-select:focus {
@@ -267,9 +268,30 @@ function Builder() {
   const [image,        setImage]        = useState(null);
   const [imageName,    setImageName]    = useState("");
   const [resume,       setResume]       = useState(null);
-  const [education,    setEducation]    = useState("");
-  const [experience,   setExperience]   = useState("");
-  const [achievements, setAchievements] = useState("");
+  const [education,    setEducation]    = useState([
+    {
+        degree:"",
+        field:"",
+        institute:"",
+        location:"",
+        startYear:"",
+        endYear:"",
+        cgpa:""
+    }
+  ]);
+  const [experience,   setExperience]   = useState([
+    {
+      company:"",
+      role:"",
+      location:"",
+      startDate:"",
+      endDate:"",
+      description:""
+    }
+  ]);
+  const [achievements, setAchievements] = useState([
+    {title:"", description:""}
+  ]);
   const [careerObjective, setCareerObjective] = useState("");
   const [contact,      setContact]      = useState({ email:"", phone:"", github:"", linkedin:"" });
   const [skills,       setSkills]       = useState({ technical:[], nonTechnical:[], tools:[] });
@@ -278,6 +300,7 @@ function Builder() {
   const [projects,     setProjects]     = useState([]);
   const [projectName,  setProjectName]  = useState("");
   const [projectDesc,  setProjectDesc]  = useState("");
+  const [projectLink,  setProjectLink]  = useState("");
   const [template,     setTemplate]     = useState("neo");
   const [livePreview,  setLivePreview]  = useState(true);
   const [saving,       setSaving]       = useState(false);
@@ -330,13 +353,16 @@ function Builder() {
     formData.append("skills",       JSON.stringify(skills));
     formData.append("projects",     JSON.stringify(projects));
     formData.append("contact",      JSON.stringify(contact));
-    formData.append("education",    education);
-    formData.append("experience",   experience);
+    formData.append("education",    JSON.stringify(education));
+    formData.append("experience",   JSON.stringify(experience));
     formData.append("careerObjective", careerObjective);
-    formData.append("achievements", achievements);
-    formData.append("profileImage", profileImage);
+    formData.append("achievements", JSON.stringify(achievements));
+    if (profileImage) formData.append("profileImage", profileImage);
     if (resume) formData.append("resume",resume);
     try {
+      for (let pair of formData.entries()) {
+        console.log(pair[0], pair[1]);
+      }
       if (id) await API.put(`/portfolio/update/${id}`, formData);
       else    await API.post("/portfolio/create",      formData);
       navigate("/dashboard");
@@ -417,7 +443,7 @@ function Builder() {
             </div>
 
              {/* ── Resume upload ── */}
-            <div className="vb-sec" style={{animationDelay:"0.5s"}}>Résumé (Or Create one)</div>
+            <div className="vb-sec" style={{animationDelay:"0.5s"}}>Résumé</div>
             <div className="vb-field" style={{animationDelay:"0.52s"}}>
               <label className="vb-file-label">
                 <UploadIcon/>
@@ -501,6 +527,10 @@ function Builder() {
               <label className="vb-label">Description</label>
               <textarea className="vb-textarea" style={{minHeight:60}} placeholder="What did you build?" value={projectDesc} onChange={e=>setProjectDesc(e.target.value)}/>
             </div>
+            <div className="vb-field" style={{animationDelay:"0.32s"}}>
+              <label className="vb-label">Github</label>
+              <input className="vb-input" placeholder="Add your github link" value={projectLink} onChange={e=>setProjectLink(e.target.value)}/>
+            </div>
             <button className="vb-btn vb-btn-add" style={{marginBottom:12}} onClick={addProject}>
               <PlusIcon/> Add Project
             </button>
@@ -515,16 +545,211 @@ function Builder() {
             ))}
 
             {/* ── Education ── */}
+
+            
+            
             <div className="vb-sec" style={{animationDelay:"0.36s"}}>Education</div>
             <div className="vb-field" style={{animationDelay:"0.38s"}}>
-              <textarea className="vb-textarea" style={{minHeight:60}} placeholder="Degrees, institutions, years…" value={education} onChange={e=>setEducation(e.target.value)}/>
+
+             {education.map((edu,index)=>(
+              <div key={index} >
+                <label className="vb-label">Degree</label>
+                <input
+                 className="vb-input" 
+                  placeholder="Ex: Bachelor of Technology in Computer Science"
+                  value={edu.degree}
+                  onChange={(e)=>{
+                    const updated = [...education];
+                    updated[index].degree = e.target.value;
+                    setEducation(updated)
+                  }}
+                />
+                <label className="vb-label">Field</label>
+                <input
+                className="vb-input"
+                  placeholder="Ex: Computer Science and Engineering"
+                  value={edu.field}
+                  onChange={(e)=>{
+                    const updated = [...education];
+                    updated[index].field = e.target.value;
+                    setEducation(updated)
+                  }}
+                />
+
+                <label className="vb-label">Institute</label>
+                <input
+                className="vb-input"
+                  placeholder="Ex: Massachusetts Institute of Technology (MIT)"
+                  value={edu.institute}
+                  onChange={(e)=>{
+                    const updated = [...education];
+                    updated[index].institute = e.target.value;
+                    setEducation(updated)
+                  }}
+                />
+                <label className="vb-label">Location</label>
+                <input
+                className="vb-input"
+                  placeholder="Ex: Boston, Massachusetts"
+                  value={edu.location}
+                  onChange={(e)=>{
+                    const updated = [...education];
+                    updated[index].location = e.target.value;
+                    setEducation(updated)
+                  }}
+                />
+                <label className="vb-label">Year</label> 
+                <div className="vb-grid-2">
+                <input
+                className="vb-input"
+                  placeholder="Start Year"
+                  value={edu.startYear}
+                  onChange={(e)=>{
+                    const updated = [...education];
+                    updated[index].startYear = e.target.value;
+                    setEducation(updated)
+                  }}
+                />
+                <input
+                className="vb-input"
+                  placeholder="End Year"
+                  value={edu.endYear}
+                  onChange={(e)=>{
+                    const updated = [...education];
+                    updated[index].endYear = e.target.value;
+                    setEducation(updated)
+                  }}
+                />
+                </div>
+                <label className="vb-label">CGPA</label> 
+                <input
+                className="vb-input"
+                  placeholder="Ex: 8.5"
+                  value={edu.cgpa}
+                  onChange={(e)=>{
+                    const updated = [...education];
+                    updated[index].cgpa = e.target.value;
+                    setEducation(updated)
+                  }}
+                />
+
+              </div>
+            ))}
             </div>
+            <button className="vb-btn vb-btn-add" style={{marginBottom:12}}
+              onClick={()=>
+                setEducation([
+                  ...education,
+                  {
+                    degree:"",
+                    field:"",
+                    institute:"",
+                    location:"",
+                    startYear:"",
+                    endYear:"",
+                    cgpa:""
+                  }
+                ])
+              }
+            >
+              + Add Education
+            </button>
 
             {/* ── Experience ── */}
             <div className="vb-sec" style={{animationDelay:"0.4s"}}>Experience</div>
             <div className="vb-field" style={{animationDelay:"0.42s"}}>
-              <textarea className="vb-textarea" style={{minHeight:60}} placeholder="Roles, companies, dates…" value={experience} onChange={e=>setExperience(e.target.value)}/>
+              {experience.map((exp,index)=>(
+              <div key={index} >
+                <label className="vb-label">Company</label> 
+                <input
+                 className="vb-input" 
+                  placeholder="Ex: Google LLC"
+                  value={exp.company}
+                  onChange={(e)=>{
+                    const updated = [...experience];
+                    updated[index].company = e.target.value;
+                    setExperience(updated)
+                  }}
+                />
+                <label className="vb-label">Role</label> 
+                <input
+                className="vb-input"
+                  placeholder="Ex: Software Engineer"
+                  value={exp.role}
+                  onChange={(e)=>{
+                    const updated = [...experience];
+                    updated[index].role = e.target.value;
+                    setExperience(updated)
+                  }}
+                />
+                <label className="vb-label">Location</label> 
+                <input
+                className="vb-input"
+                  placeholder="Ex: San Francisco, California"
+                  value={exp.location}
+                  onChange={(e)=>{
+                    const updated = [...experience];
+                    updated[index].location = e.target.value;
+                    setExperience(updated)
+                  }}
+                />
+                <label className="vb-label">Year</label> 
+                <div className="vb-grid-2">
+                <input
+                className="vb-input"
+                  placeholder="Start Year"
+                  value={exp.startYear}
+                  onChange={(e)=>{
+                    const updated = [...experience];
+                    updated[index].startYear = e.target.value;
+                    setExperience(updated)
+                  }}
+                />
+
+                <input
+                className="vb-input"
+                  placeholder="End Year"
+                  value={exp.endYear}
+                  onChange={(e)=>{
+                    const updated = [...experience];
+                    updated[index].endYear = e.target.value;
+                    setExperience(updated)
+                  }}
+                />
+                </div>
+                <label className="vb-label">Description</label> 
+                <textarea
+                  className="vb-textarea"
+                  style={{ minHeight: 80 }}
+                  placeholder="Ex: Developed and optimized RESTful APIs using Node.js, reducing latency by 15%."
+                  value={exp.description}
+                  onChange={(e)=>{
+                    const updated = [...experience];
+                    updated[index].description = e.target.value;
+                    setExperience(updated)
+                  }}
+                />
+              </div>
+            ))}
             </div>
+            <button className="vb-btn vb-btn-add" style={{marginBottom:12}}
+              onClick={()=>
+                setExperience([
+                  ...experience,
+                  {
+                    company:"",
+                    role:"",
+                    location:"",
+                    startDate:"",
+                    endDate:"",
+                    description:""
+                  }
+                ])
+              }
+            >
+              + Add Experience
+            </button>
+
                         {/* ── Career Objective ── */}
             <div className="vb-sec">Career Objective</div>
 
@@ -541,8 +766,51 @@ function Builder() {
             {/* ── Achievements ── */}
             <div className="vb-sec" style={{animationDelay:"0.44s"}}>Achievements</div>
             <div className="vb-field" style={{animationDelay:"0.46s"}}>
-              <textarea className="vb-textarea" style={{minHeight:60}} placeholder="Awards, certifications, honours…" value={achievements} onChange={e=>setAchievements(e.target.value)}/>
+              {achievements.map((a, i)=>(
+
+              <div key={i}>
+               <label className="vb-label">Title</label> 
+                <input
+                  className="vb-input"
+                  placeholder="Got a certificate"
+                  value={a.title}
+                  onChange={(e)=>{
+                    const updated = [...achievements];
+                    updated[i].title = e.target.value;
+                    setAchievements(updated)
+                  }}
+                />
+
+                <label className="vb-label">Description</label> 
+                <textarea
+                  className="vb-textarea"
+                  style={{ minHeight: 80 }}
+                  placeholder="Got a certificate"
+                  value={a.description}
+                  onChange={(e)=>{
+                    const updated = [...achievements];
+                    updated[i].description = e.target.value;
+                    setAchievements(updated)
+                  }}
+                />
+              </div>
+
+              
+            ))}
             </div>
+            <button className="vb-btn vb-btn-add" style={{marginBottom:12}}
+              onClick={()=>
+                setAchievements([
+                  ...achievements,
+                  {
+                    title:"", 
+                    description:""
+                  }
+                ])
+              }
+            >
+              + Add Achievements
+            </button>
 
              {/* -- certifications -- */}
             <div className="vb-sec" style={{animationDelay:"0.48s"}}>Certifications</div>
@@ -580,6 +848,7 @@ function Builder() {
               achievements={achievements}
               certifications={certifications}
               languages={languages}
+              resume={resume}
             />  
       </div>
       

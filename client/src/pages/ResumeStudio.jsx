@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import API from "../services/api";
 import ContentPanel from "../component/resume/ContentPanel";
@@ -9,184 +9,253 @@ import ATSPanel from "../component/resume/ATSPanel";
 import ResumePreview from "../component/resume/ResumePreview";
 
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap');
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  @keyframes fadeUp  { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
-  @keyframes fadeIn  { from{opacity:0} to{opacity:1} }
-  @keyframes drift   { 0%,100%{transform:translate(0,0) scale(1) rotate(0deg)} 40%{transform:translate(28px,-20px) scale(1.05) rotate(6deg)} 70%{transform:translate(-20px,14px) scale(0.96) rotate(-4deg)} }
-  @keyframes pulse   { 0%,100%{opacity:1} 50%{opacity:0.2} }
-  @keyframes spin    { to{transform:rotate(360deg)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+  @keyframes drift    { 0%,100%{transform:translate(0,0) scale(1) rotate(0deg)} 40%{transform:translate(28px,-20px) scale(1.05) rotate(6deg)} 70%{transform:translate(-20px,14px) scale(0.96) rotate(-4deg)} }
+  @keyframes spin     { to{transform:rotate(360deg)} }
+  @keyframes sheen    { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  @keyframes glowPulse{ 0%,100%{opacity:0.55} 50%{opacity:1} }
 
-  html, body, #root { height: 100%; overflow: hidden; }
+  html, body, #root { height: 100%; }
+  #root { overflow: hidden; }
 
   :root {
-    --bg:        #0f172a;
+    --bg:        #0b1120;
+    --bg-2:      #0f172a;
     --purple:    #8b5cf6;
     --pink:      #ec4899;
     --blue:      #3b82f6;
-    --cyan:      #06b6d4;
+    --cyan:      #22d3ee;
     --white:     #ffffff;
-    --txt-2:     rgba(255,255,255,0.62);
-    --txt-3:     rgba(255,255,255,0.38);
+    --txt-2:     rgba(255,255,255,0.64);
+    --txt-3:     rgba(255,255,255,0.40);
     --border:    rgba(255,255,255,0.09);
-    --border-md: rgba(255,255,255,0.14);
+    --border-md: rgba(255,255,255,0.16);
     --glass:     rgba(255,255,255,0.05);
-    --glass-hi:  rgba(255,255,255,0.08);
+    --glass-hi:  rgba(255,255,255,0.10);
+    --grad:      linear-gradient(135deg, var(--purple), var(--pink));
+    --grad-2:    linear-gradient(135deg, var(--blue), var(--cyan));
   }
 
   .resume-studio {
     height: 100vh;
     display: flex;
     flex-direction: column;
-    background: var(--bg);
+    background:
+      radial-gradient(ellipse 900px 500px at 12% -10%, rgba(139,92,246,0.16), transparent 60%),
+      radial-gradient(ellipse 800px 500px at 100% 110%, rgba(34,211,238,0.12), transparent 60%),
+      var(--bg);
     font-family: 'Outfit', sans-serif;
     color: var(--white);
     position: relative;
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 
   /* Blobs */
-  .resume-blobs { position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden; }
-  .resume-blob  { position:absolute;border-radius:50%;filter:blur(90px);opacity:0.32;animation:drift var(--d,20s) ease-in-out infinite;animation-delay:var(--dl,0s); }
-  .rb1 { width:520px;height:520px;top:-150px;left:-60px; background:linear-gradient(135deg,var(--purple) 0%,var(--pink) 100%);--d:24s; }
-  .rb2 { width:400px;height:400px;bottom:-110px;right:8%; background:linear-gradient(135deg,var(--blue) 0%,var(--cyan) 100%);--d:21s;--dl:-6s; }
+  .resume-blobs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .resume-blob  { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.28; animation: drift var(--d,22s) ease-in-out infinite; animation-delay: var(--dl,0s); }
+  .rb1 { width: 560px; height: 560px; top: -160px; left: -80px; background: var(--grad); --d: 26s; }
+  .rb2 { width: 440px; height: 440px; bottom: -120px; right: 6%; background: var(--grad-2); --d: 23s; --dl: -7s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .resume-blob, .rs-shimmer, .resume-tab.active::after { animation: none !important; }
+  }
 
   /* ── Top bar ── */
   .resume-navbar {
     flex-shrink: 0;
-    height: 56px;
+    height: 60px;
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 0 20px;
+    padding: 0 22px;
     border-bottom: 1px solid var(--border);
-    background: rgba(15,23,42,0.78);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: rgba(11,17,32,0.72);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
     position: relative;
     z-index: 10;
   }
+  .resume-navbar::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 0px;
+    background: linear-gradient(90deg, transparent, rgba(236,72,153,0.5), rgba(139,92,246,0.5), transparent);
+  }
+
+  .resume-brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .resume-brand-mark {
+    width: 26px; height: 26px; flex-shrink: 0;
+    border-radius: 8px;
+    background: var(--grad);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 800;
+    box-shadow: 0 0 16px rgba(236,72,153,0.45);
+  }
   .resume-navbar h2 {
     font-family: 'Syne', sans-serif;
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     color: var(--white);
-    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .resume-navbar-sub {
+    font-size: 11px;
+    color: var(--txt-3);
+    white-space: nowrap;
   }
   .resume-navbar-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
   .rs-btn {
-    height: 34px; padding: 0 16px;
-    border-radius: 9px; border: 1px solid var(--border-md);
+    height: 36px; padding: 0 16px;
+    border-radius: 10px; border: 1px solid var(--border-md);
     background: var(--glass);
     color: var(--white);
     font-family: 'Outfit', sans-serif;
     font-size: 12.5px; font-weight: 500;
     cursor: pointer;
     display: inline-flex; align-items: center; gap: 6px;
-    transition: background 0.13s, box-shadow 0.13s, border-color 0.13s, transform 0.11s;
+    transition: background 0.15s, box-shadow 0.15s, border-color 0.15s, transform 0.11s;
     white-space: nowrap;
   }
-  .rs-btn:hover { background: var(--glass-hi); box-shadow: 0 4px 14px -4px rgba(0,0,0,0.5); }
+  .rs-btn:hover { background: var(--glass-hi); box-shadow: 0 4px 16px -4px rgba(0,0,0,0.55); }
   .rs-btn:active { transform: translateY(1px); }
+  .rs-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
   .rs-btn-back { background: transparent; border-color: transparent; color: var(--txt-2); }
   .rs-btn-back:hover { background: var(--glass); color: var(--white); }
+
   .rs-btn-primary {
-    background: linear-gradient(135deg, var(--purple), var(--pink));
+    position: relative;
+    overflow: hidden;
+    background: var(--grad);
     border-color: transparent; color: #fff; font-weight: 600;
+    box-shadow: 0 4px 18px -4px rgba(236,72,153,0.45);
   }
-  .rs-btn-primary:hover { filter: brightness(1.08); box-shadow: 0 6px 18px -4px rgba(236,72,153,0.5); }
+  .rs-btn-primary:hover { filter: brightness(1.08); box-shadow: 0 8px 22px -4px rgba(236,72,153,0.6); }
+  .rs-btn-primary .rs-shimmer {
+    position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.35) 50%, transparent 65%);
+    background-size: 200% 100%;
+    animation: sheen 3.2s linear infinite;
+    pointer-events: none;
+  }
+
   .rs-btn-ghost { background: var(--glass-hi); }
-  .rs-btn-ghost:hover { background: rgba(255,255,255,0.12); }
+  .rs-btn-ghost:hover { background: rgba(255,255,255,0.14); }
 
   /* ── Body layout ── */
   .resume-body {
     flex: 1;
     display: flex;
     min-height: 0;
+    min-width: 0;
     position: relative;
     z-index: 2;
   }
 
   /* ── Sidebar ── */
   .resume-sidebar {
-    width: 360px;
+    width: 400px;
+    padding: 10px;
+    max-width: 40vw;
     flex-shrink: 0;
     border-right: 1px solid var(--border);
-    background: rgba(15,23,42,0.55);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    padding: 18px;
+    background: rgba(15,23,42,0.5);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     overflow-y: auto;
+    position: relative;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-md) transparent;
   }
-  .resume-sidebar::-webkit-scrollbar { width: 4px; }
-  .resume-sidebar::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 2px; }
+  .resume-sidebar::-webkit-scrollbar { width: 5px; }
+  .resume-sidebar::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 3px; }
+  .resume-sidebar::-webkit-scrollbar-track { background: transparent; }
 
   /* Tab pills */
- .resume-tabs {
-  display: flex;
-  gap: 4px;
-  background: var(--glass);
-  border: 1px solid var(--border-md);
-  border-radius: 20px;
-  padding: 10px;
-  margin-bottom: 10px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.resume-tabs::-webkit-scrollbar { display: none; }
+  .resume-tabs {
+    position: relative;
+    display: flex;
+    gap: 18px;
+    overscroll-behavior-x: contain;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 19px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .resume-tabs::-webkit-scrollbar { display: none; }
 
-.resume-tab {
-  flex: 0 0 auto;
-  width: 30%;
-  min-width: 0;
-  height: 32px;
-  padding: 0 16px;
-  border-radius: 9px;
-  border: none;
-  background: transparent;
-  font-family: 'Syne', sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--txt-2);
-  cursor: pointer;
-  transition: background 0.13s, color 0.13s;
-  white-space: nowrap;
-}
-.resume-tab.active {
-  background: linear-gradient(135deg, var(--purple), var(--pink));
-  color: #fff;
-}
-.resume-tab:hover:not(.active) { background: var(--glass-hi); color: var(--white); }
+  .resume-tab {
+    flex-shrink: 0;
+    height: 39px;
+    padding: 0 19px;
+    border-radius: 11px;
+    border: 1px solid var(--border-md);
+    background: rgba(255,255,255,0.04);
+    color: var(--txt-2);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    overscroll-behavior: contain;
+    touch-action: pan-x;
+    transition: background 0.18s, color 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .resume-tab:hover:not(.active) { background: rgba(255,255,255,0.09); color: var(--white); border-color: rgba(255,255,255,0.22); }
+  .resume-tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .resume-tab.active {
+    background: var(--grad);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 6px 20px -4px rgba(236,72,153,0.5);
+  }
+  .resume-tab.active::after {
+    content: "";
+    position: absolute;
+    bottom: -15px; left: 50%;
+    width: 6px; height: 6px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+    animation: glowPulse 1.8s ease-in-out infinite;
+  }
 
-  .resume-panel { animation: fadeIn 0.2s ease both; }
+  .resume-panel {
+  animation: fadeUp 0.32s ease both; 
+  }
 
   /* ── Preview pane ── */
   .resume-preview {
     flex: 1;
     min-width: 0;
-    padding: 28px;
     overflow-y: auto;
-    background: rgba(2,6,15,0.3);
+    padding: 28px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-md) transparent;
   }
-  .resume-preview::-webkit-scrollbar { width: 5px; }
+  .resume-preview::-webkit-scrollbar { width: 6px; }
   .resume-preview::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 3px; }
   .resume-preview-inner {
-    max-width: 820px;
+    max-width: 880px;
     margin: 0 auto;
-    background: #fff;
-    border-radius: 14px;
-    border: 1px solid var(--border-md);
-    box-shadow: 0 16px 48px -10px rgba(0,0,0,0.55);
-    overflow: hidden;
-    min-height: 100%;
+    animation: fadeIn 0.4s ease both;
   }
 
   /* ── Loading state ── */
@@ -198,6 +267,7 @@ const css = `
     background: var(--bg);
     color: var(--txt-2);
     font-family: 'Outfit', sans-serif;
+    font-size: 13.5px;
     gap: 12px;
   }
   .resume-loading-ring {
@@ -208,24 +278,30 @@ const css = `
     animation: spin 0.7s linear infinite;
   }
 
-  /* Mobile */
-  @media (max-width: 880px) {
-    html, body, #root { overflow: auto; }
+  /* Mobile / compatibility */
+  @media (max-width: 500px) {
+    html, body, #root { height: auto; overflow: visible; }
     .resume-studio { height: auto; min-height: 100vh; overflow: visible; }
     .resume-body { flex-direction: column; }
-    .resume-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    .resume-sidebar { width: 100%; max-width: 100%; max-height: 60vh; border-right: none; border-bottom: 1px solid var(--border); }
     .resume-preview { padding: 16px; }
+    .resume-navbar-sub { display: none; }
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .resume-navbar, .resume-sidebar { background: var(--bg-2); }
   }
 `;
 
 
 function ResumeStudio() {
   const { id } = useParams();
-  console.log("PARAM ID:", id);
-  console.log("TYPE:", typeof id);
+  const isEditMode = !!id;
   const [activeTab, setActiveTab] = useState("content");
+  const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
   const [resume, setResume] = useState(null);
+  const tabsRef = useRef(null);
 
   useEffect(() => {
     loadResume();
@@ -241,14 +317,38 @@ function ResumeStudio() {
   };
 
   const saveResume = async () => {
+    setSaving(true);
     try {
-      await API.put(`/resume/${id}`, resume);
-      alert("resume Saved");
+      if (isEditMode) {
+        await API.put(`/resume/${id}`, resume);
+      } else {
+        await API.post("/resume", resume);
+      }
       navigate("/resume");
     } catch (error) {
       console.log("error saving the resume", error);
+    } finally {
+      setSaving(false);
     }
   };
+
+  useEffect(() => {
+    const tabs = tabsRef.current;
+
+    if (!tabs) {
+      return;
+    }
+    const handleWheel = (e) => {
+      e.preventDefault();
+      tabs.scrollLeft += e.deltaY;
+    };
+    tabs.addEventListener("wheel", handleWheel, {
+      passive: false
+    });
+    return () => {
+      tabs.removeEventListener("wheel", handleWheel);
+    };
+  }, [resume]);
 
   if (!resume) {
     return (
@@ -262,13 +362,19 @@ function ResumeStudio() {
     );
   }
 
+  const tabs = [
+    { key: "content", label: "Content" },
+    { key: "templates", label: "Templates" },
+    { key: "design", label: "Design" },
+    { key: "ai", label: "AI" },
+    { key: "ats", label: "ATS" },
+  ];
+
   return (
     <>
       <style>{css}</style>
 
       <div className="resume-studio">
-
-        
 
         <div className="resume-blobs" aria-hidden="true">
           <div className="resume-blob rb1" />
@@ -281,11 +387,18 @@ function ResumeStudio() {
             ← Back
           </button>
 
-          <h2>Resume Studio</h2>
+          <div className="resume-brand">
+            <span className="resume-brand-mark">✦</span>
+            <div style={{ minWidth: 0 }}>
+              <h2>{resume.fullname ? `${resume.fullname}'s Résumé` : "Resume Studio"}</h2>
+              <div className="resume-navbar-sub">{isEditMode ? "Editing" : "New résumé"}</div>
+            </div>
+          </div>
 
           <div className="resume-navbar-actions">
-            <button className="rs-btn rs-btn-primary" onClick={saveResume}>
-              Save
+            <button className="rs-btn rs-btn-primary" onClick={saveResume} disabled={saving}>
+              <span className="rs-shimmer" />
+              {saving ? "Saving…" : "Save"}
             </button>
             <button className="rs-btn rs-btn-ghost">
               Export
@@ -298,69 +411,38 @@ function ResumeStudio() {
           {/* Sidebar */}
           <div className="resume-sidebar">
 
-            <div className="resume-tabs" onWheel={(e) => {
-                if (e.deltaY !== 0) {
-                  e.currentTarget.scrollLeft += e.deltaY;
-                }
-              }}>
-              <button
-                className={`resume-tab ${activeTab === "content" ? "active" : ""}`}
-                onClick={() => setActiveTab("content")}
-              >
-                Content
-              </button>
-
-              <button
-                className={`resume-tab ${activeTab === "templates" ? "active" : ""}`}
-                onClick={() => setActiveTab("templates")}
-              >
-                Templates
-              </button>
-
-              <button
-                className={`resume-tab ${activeTab === "design" ? "active" : ""}`}
-                onClick={() => setActiveTab("design")}
-              >
-                Design
-              </button>
-
-              <button
-                className={`resume-tab ${activeTab === "ai" ? "active" : ""}`}
-                onClick={() => setActiveTab("ai")}
-              >
-                AI
-              </button>
-
-              <button
-                className={`resume-tab ${activeTab === "ats" ? "active" : ""}`}
-                onClick={() => setActiveTab("ats")}
-              >
-                ATS
-              </button>
+            <div 
+              ref={tabsRef}
+              className="resume-tabs"
+              
+            >
+              {tabs.map((t) => (
+                <button
+                  key={t.key}
+                  className={`resume-tab ${activeTab === t.key ? "active" : ""}`}
+                  onClick={() => setActiveTab(t.key)}
+                  aria-current={activeTab === t.key}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
 
             {activeTab === "content" && (
               <div className="resume-panel">
-                <ContentPanel
-                  resume={resume}
-                  setResume={setResume}
-                />
+                <ContentPanel resume={resume} setResume={setResume} />
               </div>
             )}
 
             {activeTab === "templates" && (
               <div className="resume-panel">
-                <TemplatePanel
-                  resume={resume}
-                  setResume={setResume}
-                  setActiveTab={setActiveTab}
-                />
+                <TemplatePanel resume={resume} setResume={setResume} setActiveTab={setActiveTab} />
               </div>
             )}
 
             {activeTab === "design" && (
               <div className="resume-panel">
-                <DesignPanel />
+                <DesignPanel resume={resume} setResume={setResume} />
               </div>
             )}
 
@@ -386,7 +468,6 @@ function ResumeStudio() {
           </div>
 
         </div>
-        
 
       </div>
     </>

@@ -44,6 +44,18 @@ function ResumePreview({resume}){
 
                     </div>
                 ))}
+
+                <h2>Certifications</h2>
+
+                {resume.certifications?.map((cert,index)=>(
+                    <p key={index}>{cert}</p>
+                ))}
+
+                <h2>Languages</h2>
+
+                {resume.languages?.map((lang,index)=>(
+                    <p key={index}>{lang}</p>
+                ))}
         </div>
 
         </>

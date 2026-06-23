@@ -53,7 +53,12 @@ const css = `
   }
 
   /* Header */
-  .rs-header { margin-bottom: 10px; animation: fadeUp 0.45s ease both; }
+  .rs-header {  
+  display: flex; align-items: flex-end;
+  justify-content: space-between; gap: 16px;
+  margin-bottom: 10px;
+  animation: fadeUp 0.45s ease both;
+   }
   .rs-tag {
     display: inline-flex; align-items: center; gap: 7px;
     font-size: 10.5px; font-weight: 500;
@@ -141,6 +146,10 @@ const css = `
     margin-bottom: 6px; line-height: 1.2;
   }
 
+  .mp-header-actions {
+  display: flex; gap: 8px; align-items: center; flex-shrink: 0;
+}
+
   .rs-card-badge {
     display: inline-flex; align-items: center; gap: 5px;
     font-size: 10px; font-weight: 600;
@@ -175,6 +184,30 @@ const css = `
   .rs-btn-danger:hover { background: rgba(241,90,82,0.2); }
   .rs-btn:active { transform: translateY(0) !important; box-shadow: none !important; }
 
+  .mp-btn {
+  height: 32px; padding: 0 14px;
+  border-radius: 9px; border: none;
+  font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  transition: transform 0.11s, box-shadow 0.13s, filter 0.13s, background 0.13s;
+  white-space: nowrap;
+}
+.mp-btn-dark { background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff; }
+.mp-btn-dark:hover { transform:translateY(-1px);box-shadow:0 8px 22px -6px rgba(236,72,153,0.5);filter:brightness(1.06); }
+.mp-btn-ghost { background:var(--glass);color:var(--white);border:1px solid var(--border-md); }
+.mp-btn-ghost:hover { background:var(--glass-hi);box-shadow:0 4px 14px -4px rgba(0,0,0,0.4); }
+.mp-btn-danger { background:rgba(241,90,82,0.12);color:var(--red);border:1px solid rgba(241,90,82,0.25); }
+.mp-btn-danger:hover { background:rgba(241,90,82,0.2); }
+.mp-btn:active { transform:translateY(0)!important;box-shadow:none!important; }
+
+/* Large CTA btn */
+.mp-btn-lg {
+  height: 44px; padding: 0 22px; font-size: 12.5px;
+  border-radius: 11px;
+}
+.mp-btn-ring { width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.28);display:flex;align-items:center;justify-content:center; }
+
   /* ── Empty state ── */
   .rs-empty {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -194,6 +227,14 @@ const css = `
   }
 `;
 
+const BtnArrow = () => (
+  <div className="mp-btn-ring">
+    <svg width="9" height="9" viewBox="0 0 10 10" fill="none"
+      stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 5h6M5 2l3 3-3 3"/>
+    </svg>
+  </div>
+);
 /* ─────────────────────────────────────────────
    TEMPLATE REGISTRY
    Add a new entry here whenever a new resume
@@ -244,6 +285,15 @@ function Resume() {
     }
   };
 
+  const createResume = async() => {
+    try {
+      const res = await API.post("/resume/create");
+      navigate(`/resume/edit/${res.data.resume._id}`);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
   const handleDelete = async (id) => {
     try {
       await API.delete(`/resume/deleteResume/${id}`);
@@ -272,6 +322,7 @@ function Resume() {
 
         <div className="rs-inner">
           <div className="rs-header">
+            <div>
             <div className="rs-tag">
               <span className="rs-dot" />
               <span className="rs-dash" />
@@ -280,7 +331,16 @@ function Resume() {
             <h1 className="rs-h1">My <span className="hollow">Résumés</span></h1>
             <p className="rs-sub">All the résumés you've built, in one place.</p>
           </div>
-
+             <div className="mp-header-actions">
+              <button
+                className="mp-btn mp-btn-dark mp-btn-lg"
+                onClick={createResume}
+              >
+                + New Resume
+                <BtnArrow/>
+              </button>
+            </div>
+            </div>
           <div className="rs-rule" />
 
           {resumes.length === 0 ? (
@@ -288,6 +348,12 @@ function Resume() {
               <div className="rs-empty-icon">📄</div>
               <div className="rs-empty-title">No résumés yet</div>
               <p className="rs-empty-desc">Build your first résumé to see it listed here.</p>
+              <button
+                className="mp-btn mp-btn-dark mp-btn-lg"
+                onClick={createResume}
+              >
+                Create Resume <BtnArrow/>
+              </button>
             </div>
           ) : (
             <div className="rs-grid">

@@ -11,22 +11,12 @@ import templates from "../Templatedata/templates";
 ══════════════════════════════════════════════════════ */
 const SCREENSHOTS = {
   neo:          "/neo.png",   // ← paste your URL here
-  minimal:      "",
-  editorial:    "",
-  dev:          "",
-  creative:     "",
-  consultant:   "",
   // add more template ids as needed
 };
 
 /* Tag chips shown under each card description */
 const TEMPLATE_TAGS = {
   neo:          ["Dark Mode", "Developer", "Minimal"],
-  minimal:      ["Clean", "Spacious", "Neutral"],
-  editorial:    ["Magazine", "Grid", "Bold Type"],
-  dev:          ["Terminal", "Code-First", "Dark"],
-  creative:     ["Colourful", "Playful", "Artist"],
-  consultant:   ["Formal", "Corporate", "ATS"],
 };
 
 /* ══════════════════════════════════════════════════════ */

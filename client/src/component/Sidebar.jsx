@@ -41,7 +41,7 @@ html, body, #root { height:100% }
   width: var(--sidebar-w);
   flex-shrink: 0;
   height: 100dvh;
-  background: rgba(15,23,42,0.72);
+  background: linear-gradient(135deg, rgb(113, 35, 131),rgb(12, 15, 55), rgb(57, 28, 107));
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-right: 1px solid var(--border);

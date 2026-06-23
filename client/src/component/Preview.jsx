@@ -193,6 +193,7 @@ function Preview({
   achievements,
   certifications,
   languages,
+  resume
 }) {
 const currentTemplate = templates.find(t=>t.id === template);
 const TemplateComponent = currentTemplate?.component;
@@ -211,6 +212,7 @@ const previewData = {
   achievements,
   certifications,
   languages,
+  resume
 };
 const hasData =
   title ||
@@ -240,6 +242,14 @@ const hasData =
               <div className="vb-prev-label">Preview</div>
               <span className={`vb-prev-badge${hasData?" live":""}`}>{hasData?"Live":"Waiting for input"}</span>
             </div>
+
+            <button
+                className="vb-btn vb-btn-ghost"
+                style={{height:32,padding:"0 10px",gap:6,fontSize:11}}
+                onClick={()=>setLivePreview(p=>!p)}
+              >
+                Generate Resume
+              </button>
 
             {/* Template tabs */}
             <div className="vb-template-badge">

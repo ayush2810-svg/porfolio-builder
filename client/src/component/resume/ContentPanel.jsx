@@ -8,7 +8,7 @@ const css = `
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--white);
-    margin: 22px 0 10px;
+    margin: 2px 0 10px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -31,7 +31,7 @@ const css = `
     font-weight: 400;
     color: var(--white);
     outline: none;
-    padding: 10px 13px;
+    padding: 10px 10px;
     margin-bottom: 12px;
     transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   }
@@ -177,9 +177,31 @@ function ContentPanel({ resume, setResume }) {
                 });
               }}
             />
-
           </div>
         ))}
+        <div className="cp-section-title">Certifications</div>
+
+            <textarea
+              className="cp-textarea"
+              placeholder="One line per certification"
+              value={resume.certifications?.join("\n") || ""}
+              onChange={(e) => setResume({
+                ...resume,
+                certifications: e.target.value.split("\n")
+              })}
+            />
+
+            <div className="cp-section-title">Languages</div>
+
+            <textarea
+              className="cp-textarea"
+              placeholder="languages"
+              value={resume.languages?.join(",") || ""}
+              onChange={(e)=>setResume({
+                ...resume,
+                languages: e.target.value.split(",")
+              })}
+             />
       </div>
     </>
   );
