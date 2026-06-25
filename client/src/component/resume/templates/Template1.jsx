@@ -205,7 +205,12 @@ function Template1({ resume }) {
               </h2>
               {resume.experience.map((exp, i) => (
                 <div className="resume-entry" key={i}>
-                  <p>{exp}</p>
+                  <h3>{exp.company}</h3>
+                  <p>{exp.role}</p>
+                  <p>{exp.location}</p>
+                  <p>{exp.startDate}</p>
+                  <p>{exp.endDate}</p>
+                  <p>{exp.description}</p>
                 </div>
               ))}
             </div>
@@ -234,7 +239,12 @@ function Template1({ resume }) {
               </h2>
               {resume.education.map((edu, i) => (
                 <div className="resume-entry" key={i}>
-                  <p>{edu}</p>
+                  <p>{edu.degree}</p>
+                  <p>{edu.field}</p>
+                  <p>{edu.location}</p>
+                  <p>{edu.startYear}</p>
+                  <p>{edu.endYear}</p>
+                  <p>{edu.cgpa}</p>
                 </div>
               ))}
             </div>

@@ -4,13 +4,13 @@ import API from "../services/api";
 import templates from "../Templatedata/templates";
 
 function PortfolioView() {
-  const { id } = useParams();
+  const { slug } = useParams();
   const [portfolio, setPortfolio] = useState(null);
 
   useEffect(() => {
     const loadPortfolio = async () => {
       try {
-        const res = await API.get(`/portfolio/${id}`);
+        const res = await API.get(`/portfolio/${slug}`);
         let data=res.data;
         if(typeof data.skills === "string"){
           data.skills = JSON.parse(data.skills);
@@ -27,7 +27,7 @@ function PortfolioView() {
       }
     };
     loadPortfolio();
-  }, [id]); 
+  }, [slug]); 
 
   if (!portfolio) return <h1>Loading...</h1>;
 

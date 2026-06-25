@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import API from "../services/api";
 import Preview from "../component/Preview";
+import { FiCopy, FiCheck} from "react-icons/fi";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap');
@@ -250,6 +251,222 @@ html, body, #root { height:100%; overflow:hidden; }
 .vb-btn-save:active { transform: translateY(0); box-shadow: none; }
 
 .vb-btn-ring { width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.28);display:flex;align-items:center;justify-content:center; }
+
+.publish-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2,6,15,0.8);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.2s ease both;
+}
+
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes scaleIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+.publish-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2,6,15,0.8);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.2s ease both;
+}
+
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes scaleIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+@keyframes shimmer { 0%{background-position:-200% center} 100%{background-position:200% center} }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.publish-modal {
+  width: 500px;
+  max-width: 90%;
+  background: rgba(15,23,42,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-md);
+  border-radius: 22px;
+  padding: 34px 30px;
+  text-align: center;
+  box-shadow: 0 30px 70px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+  position: relative;
+  overflow: hidden;
+  animation: scaleIn 0.22s ease both;
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+}
+.publish-modal::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--purple), var(--pink), var(--cyan), var(--purple));
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+
+.publish-modal h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+
+.publish-modal p {
+  font-size: 13.5px;
+  color: var(--txt-2);
+  font-weight: 300;
+}
+
+.publish-input {
+  width: 100%;
+  padding: 12px 14px;
+  margin: 20px 0;
+  border-radius: 11px;
+  border: 1px solid var(--border-md);
+  background: rgba(255,255,255,0.04);
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.publish-input:focus {
+  border-color: rgba(236,72,153,0.55);
+  box-shadow: 0 0 0 3px rgba(236,72,153,0.14);
+  background: rgba(255,255,255,0.06);
+}
+
+/* ── Action row (Copy Link + View Portfolio) ── */
+.publish-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.publish-actions button,
+.publish-actions a {
+  flex: 1;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: none;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.11s, box-shadow 0.14s, filter 0.14s, background 0.14s;
+}
+
+.publish-actions button {
+  background: var(--glass-hi);
+  color: var(--white);
+  border: 1px solid var(--border-md);
+}
+.publish-actions button:hover {
+  background: rgba(255,255,255,0.12);
+  box-shadow: 0 4px 14px -4px rgba(0,0,0,0.4);
+}
+
+.publish-actions a {
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  color: #fff;
+}
+.publish-actions a:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px -6px rgba(236,72,153,0.5);
+  filter: brightness(1.06);
+}
+
+.publish-actions button:active,
+.publish-actions a:active {
+  transform: translateY(0) !important;
+  box-shadow: none !important;
+}
+  .publish-link{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.publish-link input{
+    flex:1;
+}
+
+.publish-link{
+    position: relative;
+    width: 100%;
+}
+
+.publish-input{
+    width: 100%;
+    padding-right: 55px;   /* leave space for the icon */
+}
+
+.copy-btn{
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    z-index
+
+    width: 34px;
+    height: 34px;
+
+    border: none;
+    border-radius: 8px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    color: rgba(255,255,255,0.7);
+
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.copy-btn:hover{
+    background: rgba(48, 12, 12, 0.09);
+    color: white;
+}
+
+/* ── Bottom "Go To Dashboard" button ── */
+.publish-modal > button:last-child {
+  width: 100%;
+  height: 44px;
+  margin-top: 18px;
+  border: 1px solid var(--border-md);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--txt-2);
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.13s, color 0.13s, border-color 0.13s;
+}
+.publish-modal > button:last-child:hover {
+  background: var(--glass);
+  color: var(--white);
+}
 `;
 
 
@@ -259,6 +476,7 @@ function Builder() {
   const navigate = useNavigate();
   const isEdit = !!id;
 
+  const [portfolioId, setPortfolioId] = useState(null);
   const [profileImage, setProfileImage] = useState(null);
   const [profilePreview, setProfilePreview] = useState(false);
   const [title,        setTitle]        = useState("");
@@ -306,6 +524,9 @@ function Builder() {
   const [saving,       setSaving]       = useState(false);
   const [certifications, setCertifications] = useState(""); 
   const [languages, setLanguages] = useState("");
+  const [showPublishModal, setShowPublishModal] = useState(false);
+  const [portfolioLink, setPortfolioLink] = useState("");
+  const [copied, setCopied] = useState("");
 
   /* load template from URL */
   useEffect(() => {
@@ -363,9 +584,18 @@ function Builder() {
       for (let pair of formData.entries()) {
         console.log(pair[0], pair[1]);
       }
-      if (id) await API.put(`/portfolio/update/${id}`, formData);
-      else    await API.post("/portfolio/create",      formData);
-      navigate("/dashboard");
+      let res;
+      if (id){ 
+        res = await API.put(`/portfolio/update/${id}`, formData);
+    }else{   
+         res = await API.post("/portfolio/create",      formData);
+    }
+      const portfolioLink = `${window.location.origin}/portfolio/${res.data._id}`;
+      
+      console.log(res.data);
+      setPortfolioId(res.data._id);
+      setPortfolioLink(portfolioLink);
+      setShowPublishModal(true);
     } catch (err) {
       console.error(err.response?.data);
       console.log(err);
@@ -375,6 +605,23 @@ function Builder() {
     }
   };
   
+  const handleGenerateResume = async (portfolioId) => {
+    try {
+      console.log("portfolioId:", portfolioId);
+       const res = await API.post(`/resume/generate/${portfolioId}`);
+       navigate(`/resume/edit/${res.data.resume._id}`)
+    } catch (error) {
+      console.log(error)
+    }
+  };
+
+  const copyLink = async()=> {
+    await navigator.clipboard.writeText(portfolioLink);
+    setCopied(true);
+    setTimeout(() => {
+        setCopied(false);
+    }, 2000);
+  }
 
   /* ── Icon helpers ── */
   const ArrowRight   = () => <svg width="9"  height="9"  viewBox="0 0 10 10" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 5h6M5 2l3 3-3 3"/></svg>;
@@ -831,6 +1078,7 @@ function Builder() {
           </div>
         </div>
         <Preview
+              portfolioId = {portfolioId}
               template={template}
               setTemplate={setTemplate}
               livePreview={livePreview}
@@ -851,7 +1099,52 @@ function Builder() {
               resume={resume}
             />  
       </div>
-      
+      {showPublishModal && (
+        <div className="publish-overlay">
+          <div className="publish-modal">
+            <h2>🎉 Portfolio Published!</h2>
+            <p>Your portfolio is now live</p>
+            <div className="publish-link">
+            <input
+              className="vb-input publish-input"
+              value={portfolioLink}
+              readOnly
+            />
+
+            <button
+              className="copy-btn"
+              onClick={copyLink}
+            >
+              {copied ? <FiCheck /> : <FiCopy />}
+            </button>
+          </div>
+             
+             <div className="publish-actions">
+              <button
+                className="vb-btn vb-btn-ghost"
+                onClick={()=>handleGenerateResume(portfolioId)}
+              >
+                Generate Resume
+              </button>
+
+              <a href={portfolioLink}
+              target="_blank"
+              rel="noreferrer">
+                view Portfolio
+              </a>
+             </div>
+              
+              <button
+                onClick={()=>{
+                  setShowPublishModal(false);
+                  navigate("/dashboard");
+                }}
+              >
+                Go To Dashboard
+              </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

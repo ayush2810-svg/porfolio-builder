@@ -4,7 +4,6 @@ import API from "../services/api";
 import ContentPanel from "../component/resume/ContentPanel";
 import TemplatePanel from "../component/resume/TemplatePanel";
 import DesignPanel from "../component/resume/DesignPanel";
-import AIPanel from "../component/resume/AIPanel";
 import ATSPanel from "../component/resume/ATSPanel";
 import ResumePreview from "../component/resume/ResumePreview";
 
@@ -302,7 +301,6 @@ function ResumeStudio() {
   const navigate = useNavigate();
   const [resume, setResume] = useState(null);
   const tabsRef = useRef(null);
-
   useEffect(() => {
     loadResume();
   }, []);
@@ -310,7 +308,42 @@ function ResumeStudio() {
   const loadResume = async () => {
     try {
       const res = await API.get(`/resume/${id}`);
-      setResume(res.data);
+      setResume({
+      ...res.data,
+      projects: res.data.projects?.length > 0
+      ? res.data.projects : [
+        {
+          title:"",
+          description:""
+        }
+      ],
+
+      experience: res.data.experience?.length > 0
+      ? res.data.experience : [
+        {
+          company:"",
+              role:"",
+              location:"",
+              startDate:"",
+              endDate:"",
+              description:""
+        }
+      ],
+
+      education: res.data.education?.length > 0
+      ? res.data.education : [
+        {
+          degree:"",
+          field:"",
+          institute:"",
+          location:"",
+          startYear:"",
+          endYear:"",
+          cgpa:""
+        }
+      ]
+    });
+
     } catch (error) {
       console.log(error);
     }
@@ -366,7 +399,6 @@ function ResumeStudio() {
     { key: "content", label: "Content" },
     { key: "templates", label: "Templates" },
     { key: "design", label: "Design" },
-    { key: "ai", label: "AI" },
     { key: "ats", label: "ATS" },
   ];
 
@@ -414,8 +446,8 @@ function ResumeStudio() {
             <div 
               ref={tabsRef}
               className="resume-tabs"
-              
             >
+             
               {tabs.map((t) => (
                 <button
                   key={t.key}
@@ -443,12 +475,6 @@ function ResumeStudio() {
             {activeTab === "design" && (
               <div className="resume-panel">
                 <DesignPanel resume={resume} setResume={setResume} />
-              </div>
-            )}
-
-            {activeTab === "ai" && (
-              <div className="resume-panel">
-                <AIPanel />
               </div>
             )}
 

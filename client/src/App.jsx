@@ -30,8 +30,8 @@ function App() {
             <Dashboard/>
           </MainLayout>}/>
         <Route path="/login" element={<Login/>}/>
-        <Route path="/portfolio/:username/:id" element={<PortfolioView/>}/>
-        <Route path="/portfolio/:username" element={<PortfolioView/>}/>
+        <Route path="/portfolio/:username/:slug" element={<PortfolioView/>}/>
+        <Route path="/portfolio/:slug" element={<PortfolioView/>}/>
         <Route path="/my-portfolios" element={
           <MainLayout>
             <MyPortfolios/>

@@ -87,3 +87,10 @@ exports.getPortfolioByUsername = async(req,res)=>{
         res.status(500).json({error:error.message});
     }
 };
+
+exports.getPortfolioBySlug = async(req,res)=>{
+    const portfolio = await Portfolio.findOne({
+        slug:req.params.slug
+    });
+    res.json(portfolio);
+}

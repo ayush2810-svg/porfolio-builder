@@ -12,8 +12,6 @@ const resumeSchema = new mongoose.Schema({
     fullname :{
         type: String,
     },
-    fullName:String,
-
     summary:String,
 
     skills:[String],
@@ -23,13 +21,46 @@ const resumeSchema = new mongoose.Schema({
         description:String
     }],
 
-    education:[String],
+    education:[{
+        degree:String,
+        field:String,
+        institute:String,
+        location:String,
+        startYear:String,
+        endYear:String,
+        cgpa:String
+    }],
 
-    experience:[String],
+    experience:[{
+        company:String,
+        role:String,
+        location:String,
+        startDate:String,
+        endDate:String,
+        description:String
+    }],
 
-    achievements:[String],
+    achievements:[{
+        title:String,
+        description:String
+    }],
+
+    certification:[{
+        title:String,
+        issuer:String,
+        issueDate:String,
+        credentialId:String
+    }],
 
     languages:[String],
+
+    links:{
+            github:String,
+            linkedin:String,
+            portfolio:String,
+            leetcode:String,
+            hackerrank:String
+        },
 
     template:{
         type:String,
