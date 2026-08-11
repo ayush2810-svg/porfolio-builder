@@ -32,9 +32,9 @@ const css = `
 @keyframes scaleIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
 
 :root {
-  --bg:        #0f172a;
+  --bg:        #000000;
   --purple:    #8b5cf6;
-  --pink:      #ec4899;
+  --pink:      #fffeff;
   --blue:      #3b82f6;
   --cyan:      #06b6d4;
   --white:     #ffffff;
@@ -407,12 +407,12 @@ export default function Professional() {
                       </div>
                     )}
                   </div>
-
+                    
                   {/* Footer */}
                   <div className="pro-card-foot">
                     <button
                       className="pro-btn pro-btn-gold"
-                      onClick={() => navigate(`/builder?template=${t.id}`)}
+                      onClick={() => navigate(`/subscription?template=${t.id}`)}
                     >
                       Use Template
                       <div className="pro-btn-ring"><ArrowRight/></div>

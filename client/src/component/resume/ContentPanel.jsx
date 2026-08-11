@@ -1,5 +1,7 @@
 // import "./ContentPanel.css"; // or inline <style>{css}</style> if you're using the same pattern as other panels
 import { useState } from "react";
+import API from "../../services/api";
+
 const css = `
   .cp-section-title {
     font-family: 'Syne', sans-serif;
@@ -102,10 +104,73 @@ const css = `
     color: var(--txt-2);
     font-weight: 300;
   }
-`;
+    
+    .vb-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    /* Overlay */
+.ai-overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    backdrop-filter: blur(4px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+    animation:fadeIn .25s ease;
+}
 
-function ContentPanel({ resume, setResume }) {
- 
+.cp-file-label {
+    padding: 1px 90px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.cp-file-label:hover {
+    display: inline-flex; 
+    align-items: center; 
+    gap: 4px; 
+    cursor: pointer; 
+    transition: all 0.15s ease; 
+}
+.cp-file-input { display: none; }
+.cp-field { margin-bottom: 10px; animation: fadeUp 0.4s ease both; }
+`;
+const UploadIcon   = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>;
+  
+function ContentPanel({ 
+    resume, 
+    setResume,
+
+    showAIModal,
+    setShowAIModal,
+
+    aiSuggestion,
+    setAiSuggestion,
+
+    loadingAI,
+    setLoadingAI
+  }) {
+    const[profileImage, setProfileImage] = useState(null);
+    const[imageName, setImageName] = useState(null);
+
+    const handleImageChange = (e) => {
+      const file = (e.target.files[0]);
+      console.log("file:", file);
+      if(!file) return;
+
+      setProfileImage(file);
+      const preview = URL.createObjectURL(file);
+      setImageName(file.name);
+      setResume({
+        ...resume,
+        profileImage: preview,
+      });
+    };
+
   if (!resume) {
     return (
       <>
@@ -117,16 +182,89 @@ function ContentPanel({ resume, setResume }) {
 
   console.log("experience =", resume.experience);
 
+  const displayExperience = 
+    resume.experience?.length > 0 ?
+    resume.experience : [
+      {
+        company: "",
+          role: "",
+          employmentType: "",
+          location: "",
+          startDate: "",
+          endDate: "",
+          responsibilities: [],
+          technologies: [],
+      },
+    ];
+  const displayEducation = 
+    resume.education?.length > 0 ?
+    resume.education:[
+      {
+         degree: "",
+          field: "",
+          institute: "",
+          location: "",
+          startYear: "",
+          endYear: "",
+          cgpa: "",
+          coursework: [],
+      },
+    ];
+  const displayProject =
+    resume.projects?.length > 0 ?
+    resume.projects: [
+      {
+        title:"",
+        description:"",
+        technologies:[]
+      }
+    ]
+
+  const  improveSummary = async() => {
+    if(!resume.summary){
+      return
+    };
+    try {
+      setLoadingAI(true);
+
+      const res = await API.post("/ai/improveSummary", {
+        summary: resume.summary
+      });
+
+      console.log("Ai Response:" ,res.data);
+
+      setAiSuggestion(res.data.summary);
+      setShowAIModal(true);
+    } catch (error) {
+      
+      console.error(error);
+    }finally{
+      setLoadingAI(false);
+    }
+  };
+
   return (
     <>
       <style>{css}</style>
       <div>
+        <div className="cp-section-title" style={{animationDelay:"0.05s"}}>add Profile Image</div>
+        <div className="cp-input" style={{animationDelay:"0.08s"}}>
+        <label className="cp-file-label">
+                <UploadIcon/>
+                {imageName ? imageName : "Upload profile photo"}
+         <input className="cp-file-input"   
+        type="file"
+        accept="image/*"
+        onChange={handleImageChange}
+        />
+        </label>
+        </div>
 
         <div className="cp-section-title">Personal Information</div>
-
+        <label className="cp-label">Your Name</label>
         <input
           className="cp-input"
-          placeholder="Full name"
+          placeholder="Aditi Sharma"
           value={resume.fullname || ""}
           onChange={(e) =>
             setResume({
@@ -135,7 +273,101 @@ function ContentPanel({ resume, setResume }) {
             })
           }
         />
+        <label className="cp-label">Job Title</label>
+        <input
+          className="cp-input"
+          placeholder="Senior Frontend Engineer"
+          value={resume.title || ""}
+          onChange={(e) =>
+            setResume({
+              ...resume,
+              title: e.target.value
+            })
+          }
+        />
+        <label className="cp-section-title">additional infomation</label>
+        <div className="vb-grid-2">
+          
+        <input
+          className="cp-input"
+          placeholder="email"
+          value={resume.email || ""}
+          onChange={(e) =>
+            setResume({
+              ...resume,
+              email: e.target.value
+            })
+          }
+        />
+        <input
+          className="cp-input"
+          placeholder="phone"
+          value={resume.phone || ""}
+          onChange={(e) =>
+            setResume({
+              ...resume,
+              phone: e.target.value
+            })
+          }
+        />
+        <input
+          className="cp-input"
+          placeholder="location"
+          value={resume.location || ""}
+          onChange={(e) =>
+            setResume({
+              ...resume,
+              location: e.target.value
+            })
+          }
+        />
+        <input
+          className="cp-input"
+          placeholder="portfolio"
+          value={resume.portfolio || ""}
+          onChange={(e) =>
+            setResume({
+              ...resume,
+              portfolio: e.target.value
+            })
+          }
+        />
+        <input
+          className="cp-input"
+          placeholder="linkedin"
+          value={resume.linkedin || ""}
+          onChange={(e) =>
+            setResume({
+              ...resume,
+              linkedin: e.target.value
+            })
+          }
+        />
+        <input
+          className="cp-input"
+          placeholder="github"
+          value={resume.github || ""}
+          onChange={(e) =>
+            setResume({
+              ...resume,
+              github: e.target.value
+            })
+          }
+        />
+        </div>
+        <div className="cp-section-title">
+          summary
 
+          <button
+        className="cp-btn cp-btn-add"
+        onClick={improveSummary}
+        disabled={loadingAI}
+        style={{ marginLeft: "auto" }}
+    >
+        {loadingAI ? "Thinking..." : "✨"}
+    </button>
+        </div>
+        
         <textarea
           className="cp-textarea"
           placeholder="Short summary about yourself"
@@ -151,7 +383,7 @@ function ContentPanel({ resume, setResume }) {
         <div className="cp-section-title">Skills</div>
         <textarea
           className="cp-textarea"
-          placeholder="react, node.js, mongodb..."
+          placeholder="Seperate your skills with a comma. e.g. React, Node.js, MongoDB"
           value={resume.skills?.join(", ") || ""}
           onChange={(e) =>
             setResume({
@@ -164,13 +396,26 @@ function ContentPanel({ resume, setResume }) {
         <div className="cp-section-title">Experience</div>
 
         <label className="cp-label">Company</label>
-        {resume.experience?.map((exp, index)=>(
+        {displayExperience?.map((exp, index)=>(
           <div key={index} >
             <input className="cp-input" 
-            placeholder="Company name" 
+            placeholder="Kestrel Fintech" 
             value={exp.company}
             onChange={(e)=>{
-              const updatedExperience = [...resume.experience];
+              const updatedExperience =resume.experience?.length ?
+                 [...resume.experience] 
+                 : [
+                  {
+                    company: "",
+                    role: "",
+                    employmentType: "",
+                    location: "",
+                    startDate: "",
+                    endDate: "",
+                    responsibilities: [],
+                    technologies: [],
+                  },
+                 ];
               updatedExperience[index].company = e.target.value;
               setResume({
                 ...resume,
@@ -181,11 +426,35 @@ function ContentPanel({ resume, setResume }) {
         <label className="cp-label">Role</label>
 
             <input className="cp-input" 
-            placeholder="Enter Your Role"
+            placeholder="Frontend Engineer"
             value={exp.role}
             onChange={(e)=>{
               const updatedExperience = [...resume.experience];
               updatedExperience[index].role = e.target.value;
+              setResume({
+                ...resume,
+                experience:updatedExperience
+            });
+            }}/>
+
+            <label className="cp-label">Employment type</label>
+
+            <input className="cp-input" 
+            placeholder="Full-time"
+            value={exp.employmentType}
+            onChange={(e)=>{
+              const updatedExperience = resume.experience?.length ? [...resume.experience] 
+              : [{
+                    company: "",
+                    role: "",
+                    employmentType: "",
+                    location: "",
+                    startDate: "",
+                    endDate: "",
+                    responsibilities: [],
+                    technologies: [],
+              }];
+              updatedExperience[index].employmentType = e.target.value;
               setResume({
                 ...resume,
                 experience:updatedExperience
@@ -237,15 +506,28 @@ function ContentPanel({ resume, setResume }) {
           
         </div>
 
-        <label className="cp-label">Description</label>
-
+        <label className="cp-label">responsibilities</label>
 
             <textarea className="cp-input" 
-            placeholder="Enter Your job Description"
-            value={exp.description}
+            placeholder="Enter Your job Responsibilities"
+            value={exp.responsibilities?.join(",") || ""}
             onChange={(e)=>{
               const updatedExperience = [...resume.experience];
-              updatedExperience[index].description = e.target.value;
+              updatedExperience[index].responsibilities = e.target.value.split(",").map(responsibilities => responsibilities.trim());
+              setResume({
+                ...resume,
+                experience:updatedExperience
+            });
+            }}/>
+
+            <label className="cp-label">technologies</label>
+
+            <input className="cp-input" 
+            placeholder="React, Redux, Jest, Sass"
+            value={exp.technologies?.join(",") || ""}
+            onChange={(e)=>{
+              const updatedExperience = [...resume.experience];
+              updatedExperience[index].technologies = e.target.value.split(",").map(technologies => technologies.trim());
               setResume({
                 ...resume,
                 experience:updatedExperience
@@ -259,12 +541,14 @@ function ContentPanel({ resume, setResume }) {
             ...resume,
             experience:[...(resume.experience || []),
             {
-              company:"",
-              role:"",
-              location:"",
-              startDate:"",
-              endDate:"",
-              description:""
+              company: "",
+              role: "",
+              employmentType: "",
+              location: "",
+              startDate: "",
+              endDate: "",
+              responsibilities: [],
+              technologies: [],
             }
           ]
         })
@@ -275,14 +559,26 @@ function ContentPanel({ resume, setResume }) {
 
         <label className="cp-label">Degree</label>
 
-        {resume.education?.map((edu, index) => (
+        {displayEducation?.map((edu, index) => (
           <div key={index}>
 
             <input className="cp-input" 
-            placeholder="Enter your degree"
+            placeholder="B.Tech"
             value={edu.degree}
             onChange={(e)=>{
-              const updated = [...resume.education]
+              const updated = resume.education?.length ? 
+              [...resume.education] : [
+                {
+                  degree: "",
+                  field: "",
+                  institute: "",
+                  location: "",
+                  startYear: "",
+                  endYear: "",
+                  cgpa: "",
+                  coursework: [],
+                }
+              ]
               updated[index].degree = e.target.value;
               setResume({
                 ...resume,
@@ -293,7 +589,7 @@ function ContentPanel({ resume, setResume }) {
         <label className="cp-label">Field</label>
 
             <input className="cp-input" 
-            placeholder="Enter your field"
+            placeholder="Computer Science & Engineering"
             value={edu.field}
             onChange={(e)=>{
               const updated = [...resume.education]
@@ -308,7 +604,7 @@ function ContentPanel({ resume, setResume }) {
 
 
             <input className="cp-input" 
-            placeholder="Enter your institute"
+            placeholder="Manipal Institute of Technology"
             value={edu.institute}
             onChange={(e)=>{
               const updated = [...resume.education]
@@ -322,7 +618,7 @@ function ContentPanel({ resume, setResume }) {
         <label className="cp-label">Location</label>
 
             <input className="cp-input" 
-            placeholder="Enter your location"
+            placeholder="Manipal, India"
             value={edu.location}
             onChange={(e)=>{
               const updated = [...resume.education]
@@ -365,11 +661,25 @@ function ContentPanel({ resume, setResume }) {
         <label className="cp-label">CGPA</label>
 
             <input className="cp-input" 
-            placeholder="Enter your cgpa"
+            placeholder="8.7 / 10"
             value={edu.cgpa}
             onChange={(e)=>{
               const updated = [...resume.education]
               updated[index].cgpa = e.target.value
+              setResume({
+                ...resume,
+                education:updated
+              })
+            }}/>
+
+            <label className="cp-label">Coures Work</label>
+
+            <input className="cp-input" 
+            placeholder="Data Structures, Distributed Systems, Human-Computer Interaction"
+            value={edu.coursework.join(",") || ""}
+            onChange={(e)=>{
+              const updated = [...resume.education]
+              updated[index].coursework = e.target.value.split(",").map(cw => cw.trim());
               setResume({
                 ...resume,
                 education:updated
@@ -385,20 +695,22 @@ function ContentPanel({ resume, setResume }) {
             ...resume,
             education:[...(resume.education || []),
             {
-              degree:"",
-              field:"",
-              institute:"",
-              location:"",
-              startYear:"",
-              endYear:"",
-              cgpa:""
+              degree: "",
+              field: "",
+              institute: "",
+              location: "",
+              startYear: "",
+              endYear: "",
+              cgpa: "",
+              coursework: [],
+
             }
           ]
           })
         }> + Add Education</button>
 
         <div className="cp-section-title">Projects</div>
-        {resume.projects?.map((project, index) => (
+        {displayProject?.map((project, index) => (
           <div key={index} className="cp-project-card">
 
             <input
@@ -431,6 +743,27 @@ function ContentPanel({ resume, setResume }) {
                 });
               }}
             />
+
+            <input
+              className="cp-input"
+              placeholder="Technologies used"
+              value={project.technologies.join(", ") || ""}
+              onChange={(e) => {
+                const updatedProjects = resume.projects?.length ? 
+                [...resume.projects] : [
+                  {
+                    title:"",
+                    description:"",
+                    technologies:[]
+                  }
+                ];
+                updatedProjects[index].technologies = e.target.value.split(",").map(tech => tech.trim());
+                setResume({
+                  ...resume,
+                  projects: updatedProjects
+                });
+              }}
+            />
           </div>
         ))}
 
@@ -443,7 +776,8 @@ function ContentPanel({ resume, setResume }) {
                   ...(resume.projects || []),
                   {
                     title:"",
-                    description:""
+                    description:"",
+                    technologies:[]
                   }
                 ]
             })
@@ -453,10 +787,10 @@ function ContentPanel({ resume, setResume }) {
             <textarea
               className="cp-textarea"
               placeholder="One line per certification"
-              value={resume.certifications?.join("\n") || ""}
+              value={resume.certification?.join("\n") || ""}
               onChange={(e) => setResume({
                 ...resume,
-                certifications: e.target.value.split("\n")
+                certification: e.target.value.split("\n")
               })}
             />
 
@@ -471,6 +805,17 @@ function ContentPanel({ resume, setResume }) {
                 languages: e.target.value.split(",")
               })}
              />
+
+             <div className="cp-section-title">Achievements</div>
+
+             <textarea 
+             className="cp-textarea"
+             placeholder="Achievements"
+             value={resume.achievements.join(",") || ""}
+             onChange={(e)=>setResume({
+              ...resume,
+              achievements: e.target.value.split(",")
+             })}/>
       </div>
     </>
   );

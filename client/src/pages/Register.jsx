@@ -37,9 +37,9 @@ const css = `
   html, body, #root { height: 100%; overflow: hidden; }
 
   :root {
-    --bg:        #0f172a;
+    --bg:        #000000;
     --purple:    #8b5cf6;
-    --pink:      #ec4899;
+    --pink:      #00fff2;
     --blue:      #3b82f6;
     --cyan:      #06b6d4;
     --white:     #ffffff;
@@ -47,11 +47,14 @@ const css = `
     --txt-3:     rgba(255,255,255,0.38);
     --border:    rgba(255,255,255,0.09);
     --border-md: rgba(255,255,255,0.14);
+    --glass:     rgba(255,255,255,0.05);
+    --glass-hi:  rgba(255,255,255,0.08);
     --red:       #f15a52;
     --orange:    #f0974b;
     --yellow:    #e0c25c;
     --green:     #34d399;
   }
+    
 
   .rp-root {
     height: 100dvh;
@@ -74,12 +77,12 @@ const css = `
   }
   .rp-shape-l {
     width: 480px; height: 480px; top: -150px; left: -160px;
-    background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+    background: linear-gradient(135deg, var(--pink) 100%);
     opacity: 0.4; --d: 24s;
   }
   .rp-shape-r {
     width: 420px; height: 420px; bottom: -130px; right: -130px;
-    background: linear-gradient(135deg, var(--blue) 0%, var(--cyan) 100%);
+    background: linear-gradient(135deg, var(--blue), var(--cyan) 100%);
     opacity: 0.36; --d: 27s; --dl: -9s;
   }
   .rp-grain {

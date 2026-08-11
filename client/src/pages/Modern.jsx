@@ -35,9 +35,9 @@ const css = `
 @keyframes scaleIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
 
 :root {
-  --bg:        #0f172a;
+  --bg:        #000000;
   --purple:    #8b5cf6;
-  --pink:      #ec4899;
+  --pink:      #ffffff;
   --blue:      #3b82f6;
   --cyan:      #06b6d4;
   --white:     #ffffff;

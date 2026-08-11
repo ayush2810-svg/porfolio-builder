@@ -1,0 +1,398 @@
+/* =========================================================
+   TemplatePro.css
+   Premium, ATS-friendly, print-perfect A4 resume template.
+   Design tokens live at the top; nothing below should need
+   a "magic number" once these are set.
+   ========================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  --rp-paper: #ffffff;
+  --rp-ink: #141b26;
+  --rp-ink-soft: #5b6472;
+  --rp-ink-faint: #8a92a1;
+  --rp-line: #e4e7ec;
+  --rp-primary: #0f6e5c;
+
+  --rp-page-w: 210mm;
+  --rp-page-h: 297mm;
+  --rp-page-pad-y: 16mm;
+  --rp-page-pad-x: 16mm;
+
+  --rp-font-heading: "Fraunces", Georgia, serif;
+}
+
+/* ---------------- Preview shell ---------------- */
+.resumepro-preview-wrapper {
+  width: 100%;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  padding: 24px 12px;
+  background: #eef0f3;
+}
+
+.resumepro-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  color: var(--rp-ink);
+}
+
+/* ---------------- The A4 page ---------------- */
+.resumepro-page {
+  position: relative;
+  width: var(--rp-page-w);
+  height: var(--rp-page-h);
+  min-height: var(--rp-page-h);
+  background: var(--rp-paper);
+  box-shadow: 0 1px 3px rgba(20, 27, 38, 0.08), 0 12px 32px rgba(20, 27, 38, 0.12);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.resumepro-page-inner {
+  height: 100%;
+  padding: var(--rp-page-pad-y) var(--rp-page-pad-x);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.resumepro-page-number {
+  position: absolute;
+  bottom: 6mm;
+  right: 16mm;
+  font-family: "Inter", sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--rp-ink-faint);
+}
+
+/* Hidden measurer: same content width as a real page, off-screen */
+.resumepro-measurer {
+  position: absolute;
+  top: 0;
+  left: -99999px;
+  visibility: hidden;
+  pointer-events: none;
+  width: calc(var(--rp-page-w) - (2 * var(--rp-page-pad-x)));
+}
+
+.resumepro-page-metrics {
+  height: calc(var(--rp-page-h) - (2 * var(--rp-page-pad-y)));
+  width: 1px;
+}
+
+/* ---------------- Header ---------------- */
+.rp-header {
+  padding-top: 0 !important;
+}
+
+.rp-header-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rp-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.rp-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rp-font-heading);
+  font-weight: 600;
+  font-size: 22px;
+}
+
+.rp-header-text h1 {
+  font-family: var(--rp-font-heading);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.15;
+  margin: 0 0 4px 0;
+  letter-spacing: -0.01em;
+}
+
+.rp-title {
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.rp-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 14px;
+}
+
+.rp-contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--rp-ink-soft);
+  white-space: nowrap;
+}
+
+.rp-contact-icon {
+  display: inline-flex;
+  color: var(--rp-primary);
+}
+
+.rp-header-rule {
+  height: 2px;
+  width: 100%;
+  margin-top: 16px;
+  opacity: 0.9;
+}
+
+/* ---------------- Section titles ---------------- */
+.rp-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--rp-font-heading);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--rp-ink);
+  margin: 0 0 12px 0;
+}
+
+.rp-section-bar {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ---------------- Summary ---------------- */
+.rp-summary {
+  margin: 0;
+  color: var(--rp-ink-soft);
+  font-size: 0.98em;
+}
+
+/* ---------------- Skills ---------------- */
+.rp-skills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rp-skill-pill {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------------- Timeline (Experience / Education) ---------------- */
+.rp-timeline-item {
+  display: flex;
+  gap: 14px;
+  padding-bottom: 2px;
+}
+
+.rp-timeline-rail {
+  position: relative;
+  width: 10px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.rp-timeline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.rp-timeline-line {
+  position: absolute;
+  top: 14px;
+  bottom: -18px;
+  width: 1px;
+  background: var(--rp-line);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.rp-timeline-item-last .rp-timeline-line {
+  display: none;
+}
+
+.rp-timeline-content {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 16px;
+}
+
+.rp-entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rp-entry-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--rp-ink);
+}
+
+.rp-entry-date {
+  font-size: 11px;
+  color: var(--rp-ink-faint);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rp-entry-sub {
+  font-size: 12px;
+  color: var(--rp-primary);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.rp-entry-desc {
+  margin: 6px 0 0 0;
+  color: var(--rp-ink-soft);
+  font-size: 0.95em;
+}
+
+.rp-bullets {
+  margin: 6px 0 0 0;
+  padding-left: 16px;
+  color: var(--rp-ink-soft);
+}
+
+.rp-bullets li {
+  font-size: 0.95em;
+  margin-bottom: 3px;
+}
+
+.rp-achievement-list {
+  padding-left: 16px;
+}
+
+.rp-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.rp-tag-chip {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border: 1px solid;
+  border-radius: 5px;
+  background: transparent;
+}
+
+/* ---------------- Projects ---------------- */
+.rp-project-card {
+  border-left: 2px solid var(--rp-line);
+  padding: 2px 0 2px 14px;
+  margin-bottom: 14px;
+}
+
+/* ---------------- Simple list sections (Certifications / Languages) ---------------- */
+.rp-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rp-simple-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  border-bottom: 1px dashed var(--rp-line);
+  padding-bottom: 6px;
+}
+
+.rp-simple-title {
+  font-weight: 600;
+  color: var(--rp-ink);
+}
+
+.rp-simple-meta {
+  color: var(--rp-ink-faint);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ---------------- Print ---------------- */
+@media print {
+  .resumepro-preview-wrapper {
+    background: none;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .resumepro-root {
+    gap: 0;
+  }
+
+  .resumepro-page {
+    box-shadow: none;
+    break-after: page;
+    margin: 0;
+  }
+
+  .resumepro-page:last-child {
+    break-after: auto;
+  }
+
+  .resumepro-page-number {
+    display: none;
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+}
+
+/* ---------------- Small-screen responsive preview ---------------- */
+@media (max-width: 900px) {
+  .resumepro-page {
+    transform: scale(0.62);
+    transform-origin: top center;
+    margin-bottom: calc(var(--rp-page-h) * -0.38);
+  }
+}
+
+@media (max-width: 560px) {
+  .resumepro-page {
+    transform: scale(0.42);
+    margin-bottom: calc(var(--rp-page-h) * -0.58);
+  }
+}

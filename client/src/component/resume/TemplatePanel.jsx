@@ -1,5 +1,9 @@
+import Template1 from "./templates/Template1";
+import Template2 from "./templates/Template2";
+import { sampleResume } from "../../data/SampleResume";
+
 const css = `
-  .tp-section-title {
+.tp-section-title {
     font-family: 'Syne', sans-serif;
     font-size: 12px;
     font-weight: 700;
@@ -20,7 +24,8 @@ const css = `
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--border-md);
-    border-radius: 14px;
+    border-radius: 1px;
+    padding: 2px;
     overflow: hidden;
     cursor: pointer;
     text-align: left;
@@ -39,47 +44,29 @@ const css = `
 
   /* mini mock preview */
   .tp-thumb {
-    height: 96px;
-    background: #fff;
-    position: relative;
-    overflow: hidden;
-    padding: 10px 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .tp-thumb-strip {
-    height: 3px;
-    border-radius: 2px;
-    width: 100%;
-  }
-  .tp-thumb-name {
-    height: 8px;
-    width: 55%;
-    border-radius: 2px;
-    background: #1a1a1a;
-    margin-top: 4px;
-  }
-  .tp-thumb-sub {
-    height: 5px;
-    width: 75%;
-    border-radius: 2px;
-    background: #c9c9c9;
-  }
-  .tp-thumb-lines {
-    margin-top: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .tp-thumb-line {
-    height: 4px;
-    border-radius: 2px;
-    background: #e2e2e2;
-  }
-  .tp-thumb-line.w90 { width: 90%; }
-  .tp-thumb-line.w65 { width: 65%; }
-  .tp-thumb-line.w80 { width: 80%; }
+  width: 100%;
+  height: 180px;
+
+  position: relative;
+  overflow: hidden;
+
+  background: #e5e7eb;
+  border-bottom: 1px solid var(--border);
+}
+
+.tp-template-scale {
+  position: absolute;
+
+  top: 8px;
+  left: 50%;
+
+  width: 794px;
+
+  transform: translateX(-50%) scale(0.24);
+  transform-origin: top center;
+
+  pointer-events: none;
+}
 
   .tp-card-body {
     padding: 11px 13px 13px;
@@ -109,12 +96,14 @@ const TEMPLATES = [
     id: "template1",
     label: "Template 1",
     strip: "linear-gradient(90deg,#3b82f6,#06b6d4)",
+    component: Template1,
   },
-  // {
-  //   id: "template2",
-  //   label: "Template 2",
-  //   strip: "linear-gradient(90deg,#8b5cf6,#ec4899)",
-  // },
+  {
+    id: "template2",
+    label: "Template 2",
+    strip: "linear-gradient(90deg,#8b5cf6,#ec4899)",
+    component: Template2,
+  },
 ];
 
 function TemplatePanel({ resume, setResume, setActiveTab }) {
@@ -138,6 +127,7 @@ function TemplatePanel({ resume, setResume, setActiveTab }) {
         <div className="tp-grid">
           {TEMPLATES.map((t) => {
             const isActive = resume.template === t.id;
+            const TemplateComponent = t.component; // Add more templates as needed
             return (
               <button
                 key={t.id}
@@ -145,13 +135,8 @@ function TemplatePanel({ resume, setResume, setActiveTab }) {
                 onClick={() => selectTemplate(t.id)}
               >
                 <div className="tp-thumb">
-                  <div className="tp-thumb-strip" style={{ background: t.strip }} />
-                  <div className="tp-thumb-name" />
-                  <div className="tp-thumb-sub" />
-                  <div className="tp-thumb-lines">
-                    <div className="tp-thumb-line w90" />
-                    <div className="tp-thumb-line w65" />
-                    <div className="tp-thumb-line w80" />
+                  <div className="tp-template-scale" >
+                    <TemplateComponent resume={sampleResume} isPreview={true} />
                   </div>
                 </div>
                 <div className="tp-card-body">

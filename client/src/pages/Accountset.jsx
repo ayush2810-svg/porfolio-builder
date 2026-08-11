@@ -1,12 +1,14 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import API from "../services/api"; 
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap');
 
 :root {
-  --bg:        #0f172a;
+  --bg:        #000000;
   --purple:    #8b5cf6;
-  --pink:      #ec4899;
+  --pink:      #ffffff;
   --blue:      #3b82f6;
   --cyan:      #06b6d4;
   --white:     #ffffff;
@@ -148,7 +150,30 @@ export default function AccountSet() {
   const [notifications, setNotifications] = useState(true);
   const [portfolioUpdates, setPortfolioUpdates] = useState(false);
   const [theme, setTheme] = useState("light");
+  const navigate = useNavigate();
 
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    navigate("/login");
+  };
+
+  const handleDeleteAccount = async () => {
+  const confirmDelete = window.confirm(
+    "Are you sure? This action cannot be undone."
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    await API.delete("/auth/delete"); 
+
+    localStorage.removeItem("token");
+    navigate("/register");
+  } catch (error) {
+    console.error(error);
+    alert("Failed to delete account.");
+  }
+};
   return (
     <>
       <style>{css}</style>
@@ -242,15 +267,23 @@ export default function AccountSet() {
           <button
             className="as-btn as-btn-danger"
             onClick={() => {
-              if (window.confirm("Are you sure? This will permanently delete your account.")) {
-                alert("Delete account — hook up your logic here");
-              }
+              handleDeleteAccount();
             }}
           >
             Delete Account
           </button>
         </div>
       </div>
+      <button
+            className="as-btn as-btn-danger"
+            onClick={() => {
+              if (window.confirm("logout to your account ? ")) {
+                handleLogout();
+              }
+            }}
+          >
+            Logout Account
+          </button>
     </>
   );
 }

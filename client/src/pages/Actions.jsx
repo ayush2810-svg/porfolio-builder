@@ -15,9 +15,9 @@ const css = `
 @keyframes shimmer { 0%{background-position:-200% center} 100%{background-position:200% center} }
 
 :root {
-  --bg:        #0f172a;
+  --bg:        #000000;
   --purple:    #8b5cf6;
-  --pink:      #ec4899;
+  --pink:      #ffffff;
   --blue:      #3b82f6;
   --cyan:      #06b6d4;
   --white:     #ffffff;

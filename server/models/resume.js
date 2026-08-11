@@ -5,6 +5,9 @@ const resumeSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "user"
     },
+    profileImage: {
+        type: String,
+    },
     portfolio: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "portfolio"
@@ -12,13 +15,21 @@ const resumeSchema = new mongoose.Schema({
     fullname :{
         type: String,
     },
+    title:{String},
+    email:{String},
+    phone:{String},
+    location:{String},
+    portfolio:{String},
+    linkedin:{String},
+    github:{String},
     summary:String,
 
     skills:[String],
 
     projects:[{
         title:String,
-        description:String
+        description:String,
+        technologies:[String]
     }],
 
     education:[{
@@ -28,31 +39,33 @@ const resumeSchema = new mongoose.Schema({
         location:String,
         startYear:String,
         endYear:String,
-        cgpa:String
+        cgpa:String,
+        coursework:[String]
     }],
 
     experience:[{
         company:String,
         role:String,
+        employmentType:String,
         location:String,
         startDate:String,
         endDate:String,
-        description:String
+        responsibilities:[String],
+        technologies:[String]
     }],
 
-    achievements:[{
-        title:String,
-        description:String
-    }],
+    achievements:[String],
 
     certification:[{
         title:String,
         issuer:String,
-        issueDate:String,
-        credentialId:String
+        year:String
     }],
 
-    languages:[String],
+    languages:[{
+        name:String,
+        level:String
+    }],
 
     links:{
             github:String,

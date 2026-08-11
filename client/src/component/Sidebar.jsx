@@ -21,7 +21,7 @@ const css = `
 html, body, #root { height:100% }
 
 :root {
-  --bg:        #0f172a;
+  --bg:        #000001;
   --purple:    #8b5cf6;
   --pink:      #ec4899;
   --blue:      #3b82f6;
@@ -41,7 +41,7 @@ html, body, #root { height:100% }
   width: var(--sidebar-w);
   flex-shrink: 0;
   height: 100dvh;
-  background: linear-gradient(135deg, rgb(113, 35, 131),rgb(12, 15, 55), rgb(57, 28, 107));
+  background: linear-gradient(135deg, rgb(0, 0, 0),rgb(43, 43, 99), rgb(0, 0, 0));
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-right: 1px solid var(--border);
@@ -160,6 +160,7 @@ const icons = {
   arrow:     "M5 12h14 M12 5l7 7-7 7",
   logout:    "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9",
   portfolio: "M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M8 15h8 M8 11h8 M8 7h8",
+  meter:    "M3 3h18v18H3V3z M6 6h12v12H6V6z M9 9h6v6H9V9z",
 };
 
 /* ─────────────────────────────────────────────
@@ -171,6 +172,7 @@ const NAV = [
     { path: "/select-template", label: "Templates", icon: "templates" },
     { path: "/resume",    label: "Résumé",    icon: "resume" },
     { path: "/my-portfolios", label: "Portfolio", icon: "portfolio" },
+    { path: "/atsStart", label: "ATS Scanner", icon: "meter" },
   ]},
   { group: "Account", links: [
     { path: "/settings",  label: "Settings",  icon: "settings" },

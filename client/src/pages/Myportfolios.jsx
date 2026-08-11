@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
+import Neo from "../templates/modern/Neo";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap');
@@ -19,9 +20,9 @@ const css = `
 }
 
 :root {
-  --bg:        #0f172a;
+  --bg:        #000000;
   --purple:    #8b5cf6;
-  --pink:      #ec4899;
+  --pink:      #f3f3f3;
   --blue:      #3b82f6;
   --cyan:      #06b6d4;
   --white:     #ffffff;
@@ -275,6 +276,25 @@ const css = `
   line-height: 1.7; max-width: 280px;
 }
 
+.mp-preview{
+    width:100%;
+    height:130px;
+    overflow:hidden;
+    position:relative;
+}
+
+.mp-preview > *{
+    position:absolute;
+    top:0;
+    left:0;
+
+    width:1900px;      /* original width of Neo */
+    height:auto;
+
+    transform:scale(.18);
+    transform-origin:top left;
+}
+
 /* ── Skeleton loader ── */
 .mp-skeleton-grid {
   display: grid;
@@ -371,10 +391,11 @@ function SkeletonCards() {
   );
 }
 
-export default function MyPortfolios() {
+export default function MyPortfolios({ portfolio }) {
   const [portfolios, setPortfolios] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const templateMap = { neo: Neo }; 
 
   useEffect(() => {
     const fetch = async () => {
@@ -396,9 +417,11 @@ export default function MyPortfolios() {
       console.log("FULL RESPONSE:", res.data);
       console.log("RESUME:", res.data.resume);
       navigate(`/resume/edit/${res.data.resume._id}`);
-    } catch (error) {
-      console.log(error);
-      alert(error.response?.data || "Failed to generate resume");
+    } catch (err) {
+      console.log(err);
+      console.log(err.response);
+      console.log(err.response?.data);
+    alert(JSON.stringify(err.response?.data, null, 2));
     }
   }
 
@@ -414,6 +437,8 @@ export default function MyPortfolios() {
       alert(error.response?.data || "Failed to delete this portfolio");
     }
   }
+
+ 
   return (
     <>
       <style>{css}</style>
@@ -477,40 +502,38 @@ export default function MyPortfolios() {
             </div>
           ) : (
             <div className="mp-grid">
-              {portfolios.map((p, idx) => (
-                <div
-                  key={p._id}
+              {portfolios.map((portfolio, idx) =>{
+                const Template = templateMap[portfolio.template] || Neo;
+                
+                return (
+                  <div
+                  key={portfolio._id}
                   className="mp-card"
                   style={{animationDelay:`${idx * 0.07}s`}}
                 >
                   {/* Top colour strip */}
-                  <div className={`mp-card-strip ${stripClass(p.template)}`}/>
+                  <div className={`mp-card-strip ${stripClass(portfolio.template)}`}/>
 
                   {/* Thumbnail */}
-                  <div className="mp-thumb" style={{background:thumbBg(p.template)}}>
+                  <div className="mp-thumb" >
                     <div className="mp-thumb-num">No.{String(idx+1).padStart(2,"0")}</div>
-                    <div className="mp-thumb-ui" aria-hidden="true">
-                      <div className="mp-thumb-bar" style={{width:"100%"}}/>
-                      <div className="mp-thumb-bar" style={{width:"65%"}}/>
-                      <div className="mp-thumb-row">
-                        <div className="mp-thumb-block" style={{flex:1}}/>
-                        <div className="mp-thumb-block" style={{flex:2}}/>
+                    <div className="mp-preview">
+                      <Template 
+                      {...portfolio}
+                      preview/>
                       </div>
-                      <div className="mp-thumb-bar" style={{width:"45%"}}/>
-                    </div>
-                    <span className="mp-thumb-emoji">{thumbEmoji(p.template)}</span>
                   </div>
 
                   {/* Body */}
                   <div className="mp-card-body">
                     <div className="mp-card-label">Portfolio Entry</div>
-                    <div className="mp-card-title">{p.title || "Untitled Portfolio"}</div>
+                    <div className="mp-card-title">{portfolio.title || "Untitled Portfolio"}</div>
                     <p className="mp-card-desc">
-                      {p.description || "No description provided."}
+                      {portfolio.description || "No description provided."}
                     </p>
-                    <span className={`mp-badge ${badgeClass(p.template)}`}>
+                    <span className={`mp-badge ${badgeClass(portfolio.template)}`}>
                       <span className="mp-badge-dot"/>
-                      {p.template ? p.template.charAt(0).toUpperCase() + p.template.slice(1) : "Default"} Edition
+                      {portfolio.template ? portfolio.template.charAt(0).toUpperCase() + portfolio.template.slice(1) : "Default"} Edition
                     </span>
                   </div>
 
@@ -519,32 +542,32 @@ export default function MyPortfolios() {
                     <div style={{display:"flex",gap:6, flexWrap:"wrap"}}>
                       <button
                         className="mp-btn mp-btn-dark"
-                        onClick={() => navigate(`/portfolio/${p.user?.username}/${p._id}`)}
+                        onClick={() => navigate(`/portfolio/${portfolio.user?.username}/${portfolio._id}`)}
                       >
                         View <ArrowRight/>
                       </button>
                       <button
                         className="mp-btn mp-btn-ghost"
-                        onClick={() => navigate(`/builder/${p._id}`)}
+                        onClick={() => navigate(`/builder/${portfolio._id}`)}
                       >
                         Edit
                       </button>
                     </div>
                     <button 
                      className="mp-btn mp-btn-danger"
-                     onClick={() =>  handleDelete(p._id)}>
+                     onClick={() =>  handleDelete(portfolio._id)}>
                       Delete
                     </button>
 
                     <button
                       className="mp-btn mp-btn-ghost"
-                      onClick={() => handleGenerateResume(p._id)}
+                      onClick={() => handleGenerateResume(portfolio._id)}
                     >
                       Resume
                     </button>
                   </div>
                 </div>
-              ))}
+              )})}
             </div>
           )}
 

@@ -1,6 +1,8 @@
 import API from "../services/api";
 import { useNavigate } from "react-router-dom";
 import templates from "../Templatedata/templates";
+import AIChat from "./AIChat";
+import { useState } from "react";
 
 const css = `
  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap');
@@ -19,9 +21,9 @@ const css = `
 html, body, #root { height:100%; overflow:hidden; }
 
 :root {
-  --bg:        #0f172a;
+  --bg:        #000103;
   --purple:    #8b5cf6;
-  --pink:      #ec4899;
+  --pink:      #fafafa;
   --blue:      #3b82f6;
   --cyan:      #06b6d4;
   --white:     #ffffff;
@@ -59,7 +61,7 @@ html, body, #root { height:100%; overflow:hidden; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 22px;
   border-bottom: 1px solid var(--border);
-  background: rgba(15,23,42,0.72);
+  background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -201,6 +203,7 @@ function Preview({
 const currentTemplate = templates.find(t=>t.id === template);
 const TemplateComponent = currentTemplate?.component;
 const navigate = useNavigate();
+const [portfolio, setPortfolio] = useState();
 
 const previewData = {
   portfolioId,
@@ -273,6 +276,10 @@ const hasData =
           </div>
 
         </div>
+        <AIChat 
+          context = "preview"
+          data={portfolio} 
+          onUpdate={setPortfolio} />
     </>
   );
 }

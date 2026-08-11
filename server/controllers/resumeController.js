@@ -1,5 +1,6 @@
 const Resume = require("../models/resume");
 const Portfolio = require("../models/Portfolio");
+const { portfolioToResumeAI } = require("../services/aiService");
 
 const generateResume = async (req, res)=>{
     try {
@@ -10,33 +11,32 @@ const generateResume = async (req, res)=>{
         if(!portfolio){
             return res.status(404).json({message:"portfolio not found"});
         }
+        const aiResume = await portfolioToResumeAI(portfolio);
 
-        const cleanSkills = [
-        ...(portfolio.skills?.technical || []),
-        ...(portfolio.skills?.nonTechnical || []),
-        ...(portfolio.skills?.tools || [])
-        ];
+        const cleanSkills = aiResume.skills || [];
 
         const resume = await Resume.create({
             user:portfolio.user,
+            profileImage:portfolio.profileImage,
             portfolio:portfolio._id,
             fullname:portfolio.title,
-            summary:portfolio.description,
+            summary:aiResume.summary,
             skills:cleanSkills,
-            projects: portfolio.projects?.map((p) =>({
-                title: p.name,
+            projects: aiResume.projects?.map((p) =>({
+                title: p.title,
                 description: p.description
             })) || [],
 
-            education:portfolio.education,
-            experience:portfolio.experience,
-            achievements:portfolio.achievements,
-            languages:portfolio.languages,
-            certifications:portfolio.certifications
+            education:aiResume.education,
+            experience:aiResume.experience,
+            achievements:aiResume.achievements,
+            languages:aiResume.languages,
+            certification:aiResume.certification
         });
-        console.log("skills:", portfolio.skills)
-        console.log(JSON.stringify(portfolio.skills, null, 2));
+
+        
         res.status(201).json({message:"resume created", resume})
+        
     } catch (error) {
         res.status(500).json({error:error.message});        
     }

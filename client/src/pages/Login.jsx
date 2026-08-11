@@ -33,9 +33,9 @@ const css = `
   html, body, #root { height: 100%; overflow: hidden; }
 
   :root {
-    --bg:        #0f172a;
+     --bg:        #000000;
     --purple:    #8b5cf6;
-    --pink:      #ec4899;
+    --pink:      #ff00f7;
     --blue:      #3b82f6;
     --cyan:      #06b6d4;
     --white:     #ffffff;
@@ -67,12 +67,12 @@ const css = `
   }
   .lp-shape-l {
     width: 520px; height: 520px; top: -160px; left: -180px;
-    background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+    background: linear-gradient(135deg, var(--pink) 100%);
     opacity: 0.42; --d: 23s;
   }
   .lp-shape-r {
     width: 460px; height: 460px; bottom: -160px; right: -160px;
-    background: linear-gradient(135deg, var(--blue) 0%, var(--cyan) 100%);
+    background: linear-gradient(135deg, var(--blue), var(--cyan) 100%);
     opacity: 0.38; --d: 26s; --dl: -8s;
   }
   .lp-grain {

@@ -21,9 +21,9 @@ const css = `
 html, body, #root { height:100%; overflow:hidden; }
 
 :root {
-  --bg:        #0f172a;
+  --bg:        #000000;
   --purple:    #8b5cf6;
-  --pink:      #ec4899;
+  --pink:      #f0e9ed;
   --blue:      #3b82f6;
   --cyan:      #06b6d4;
   --white:     #ffffff;
@@ -62,7 +62,7 @@ html, body, #root { height:100%; overflow:hidden; }
   width: var(--panel-w);
   flex-shrink: 0;
   height: 100dvh;
-  background: rgba(15,23,42,0.7);
+  background: rgba(0, 1, 3, 0.7);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border-right: 1px solid var(--border-md);
@@ -83,7 +83,7 @@ html, body, #root { height:100%; overflow:hidden; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 20px;
   border-bottom: 1px solid var(--border);
-  background: rgba(15,23,42,0.8);
+  background: rgba(0, 0, 0, 0.8);
 }
 .vb-ed-top-logo {
   display: flex; align-items: center; gap: 9px;

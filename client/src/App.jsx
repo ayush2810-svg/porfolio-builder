@@ -10,12 +10,12 @@ import MainLayout from "./pages/MainLayout";
 import Modern from "./pages/Modern";
 import Professional from "./pages/Professional";
 import Actions from "./pages/Actions";
-import Profile from "./pages/Profile";
 import AccountSet from "./pages/Accountset";
 import Subscription from "./pages/Subscription";
 import TemplateSelector from "./pages/TemplateSelector";
 import Resume from "./pages/Resume";
 import ResumeStudio from "./pages/ResumeStudio";
+import AtsStart from "./pages/AtsStart";
 
 function App() {
   return (
@@ -49,10 +49,7 @@ function App() {
           <MainLayout>
             <Actions/>
           </MainLayout>}/>
-        <Route path="/profile" element={
-          <MainLayout>
-            <Profile/>
-          </MainLayout>}/>
+        
         <Route path="/subscription" element={
           <MainLayout>
             <Subscription/>
@@ -67,6 +64,11 @@ function App() {
           </MainLayout>
         }/>
         <Route path="/resume/edit/:id" element={<ResumeStudio/>}/>
+        <Route path="/atsStart" element={
+          <MainLayout>
+            <AtsStart/>
+          </MainLayout>
+        }/>
       </Routes>
     </Router>
   )

@@ -20,7 +20,7 @@
 html, body, #root { height:100% }
 
 :root {
-  --bg:        #0f172a;
+  --bg:        #000000;
   --purple:    #8b5cf6;
   --pink:      #ec4899;
   --blue:      #3b82f6;

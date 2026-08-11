@@ -6,6 +6,7 @@ import TemplatePanel from "../component/resume/TemplatePanel";
 import DesignPanel from "../component/resume/DesignPanel";
 import ATSPanel from "../component/resume/ATSPanel";
 import ResumePreview from "../component/resume/ResumePreview";
+import AIChat from "../component/AIChat";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap');
@@ -23,7 +24,7 @@ const css = `
   #root { overflow: hidden; }
 
   :root {
-    --bg:        #0b1120;
+    --bg:        #000000;
     --bg-2:      #0f172a;
     --purple:    #8b5cf6;
     --pink:      #ec4899;
@@ -246,6 +247,7 @@ const css = `
     min-width: 0;
     overflow-y: auto;
     padding: 28px;
+    position: relative;
     scrollbar-width: thin;
     scrollbar-color: var(--border-md) transparent;
   }
@@ -290,6 +292,180 @@ const css = `
   @supports not (backdrop-filter: blur(1px)) {
     .resume-navbar, .resume-sidebar { background: var(--bg-2); }
   }
+
+  .ai-modal{
+    position: fixed;
+
+    left: 420px;      /* sidebar width + a little gap */
+    top: 140px;
+
+    width: 400px;
+    max-height: 60vh;
+    padding: 10px 20px;
+    padding-right: 0px;  
+
+    background:#12192b;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;
+
+    display:flex;
+    flex-direction:column;
+
+    z-index:9999;
+
+    box-shadow:
+        0 25px 80px rgba(0,0,0,.45);
+
+    animation:slideIn .25s ease;
+
+    overflow:hidden;
+}
+
+/* Heading */
+.ai-modal h2{
+    font-family:"Syne",sans-serif;
+    font-size:24px;
+    margin-bottom:25px;
+}
+
+/* Section titles */
+.ai-modal h4{
+    font-family:"Syne",sans-serif;
+    font-size:14px;
+    margin-bottom:10px;
+    color:#f472b6;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+}
+
+/* Summary boxes */
+.ai-modal p{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:12px;
+    padding:16px;
+    font-size:14px;
+    line-height:1.8;
+    color:rgba(255,255,255,.82);
+    margin-bottom:20px;
+    white-space:pre-wrap;
+}
+
+/* Divider */
+.ai-modal hr{
+    border:none;
+    height:1px;
+    background:rgba(255,255,255,.08);
+    margin:22px 0;
+}
+
+/* Buttons */
+.ai-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:12px;
+    margin-top:25px;
+    padding-right: 40px; 
+}
+
+/* Shared button style */
+.ai-actions button{
+    height:42px;
+    padding:0 22px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    font-family:"Outfit",sans-serif;
+    font-size:13px;
+    font-weight:600;
+    transition:.2s;
+}
+
+/* Cancel */
+.ai-actions button:nth-child(1){
+    background:rgba(255,255,255,.06);
+    color:white;
+    border:1px solid rgba(255,255,255,.1);
+}
+
+.ai-actions button:nth-child(1):hover{
+    background:rgba(255,255,255,.1);
+}
+
+/* Regenerate */
+.ai-actions button:nth-child(2){
+    background:#1e293b;
+    color:#67e8f9;
+    border:1px solid rgba(103,232,249,.2);
+}
+
+.ai-actions button:nth-child(2):hover{
+    background:#263449;
+}
+
+/* Accept */
+.ai-actions button:nth-child(3){
+    background:linear-gradient(135deg,#8b5cf6,#ec4899);
+    color:white;
+}
+
+.ai-actions button:nth-child(3):hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 25px rgba(236,72,153,.35);
+}
+
+/* Animations */
+@keyframes fadeIn{
+    from{opacity:0;}
+    to{opacity:1;}
+}
+
+@keyframes popUp{
+    from{
+        opacity:0;
+        transform:translateY(25px) scale(.96);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+    .ai-error{
+    background:#431515;
+    color:#ffb4b4;
+    border:1px solid #ff5c5c;
+    padding:12px 16px;
+    border-radius:12px;
+    margin-bottom:15px;
+    font-size:14px;
+    animation:fadeIn .2s ease;
+}
+.ai-content{
+    flex:1;
+    overflow-y:auto;
+    padding-right:8px;
+
+    scrollbar-width: thin;              /* Firefox */
+    scrollbar-color: rgba(255,255,255,.5) transparent;
+}
+
+/* Chrome, Edge, Brave */
+.ai-content::-webkit-scrollbar{
+    width:1px;
+}
+
+.ai-content::-webkit-scrollbar-track{
+    background:transparent;
+}
+
+.ai-content::-webkit-scrollbar-thumb{
+    background:transparent;
+    transition:0.2s;
+}
+
+.ai-content::-webkit-scrollbar-thumb:hover{
+    background:rgba(255,255,255,.7);
+}
 `;
 
 
@@ -301,6 +477,11 @@ function ResumeStudio() {
   const navigate = useNavigate();
   const [resume, setResume] = useState(null);
   const tabsRef = useRef(null);
+  const [showAIModal, setShowAIModal] = useState(false);
+  const [aiSuggestion, setAiSuggestion] = useState("");
+  const [loadingAI, setLoadingAI] = useState(false);
+  const [aiError, setAiError] = useState("");
+
   useEffect(() => {
     loadResume();
   }, []);
@@ -308,42 +489,7 @@ function ResumeStudio() {
   const loadResume = async () => {
     try {
       const res = await API.get(`/resume/${id}`);
-      setResume({
-      ...res.data,
-      projects: res.data.projects?.length > 0
-      ? res.data.projects : [
-        {
-          title:"",
-          description:""
-        }
-      ],
-
-      experience: res.data.experience?.length > 0
-      ? res.data.experience : [
-        {
-          company:"",
-              role:"",
-              location:"",
-              startDate:"",
-              endDate:"",
-              description:""
-        }
-      ],
-
-      education: res.data.education?.length > 0
-      ? res.data.education : [
-        {
-          degree:"",
-          field:"",
-          institute:"",
-          location:"",
-          startYear:"",
-          endYear:"",
-          cgpa:""
-        }
-      ]
-    });
-
+      setResume(res.data);
     } catch (error) {
       console.log(error);
     }
@@ -382,6 +528,34 @@ function ResumeStudio() {
       tabs.removeEventListener("wheel", handleWheel);
     };
   }, [resume]);
+
+   const  improveSummary = async() => {
+
+    setAiError("");
+    if(!resume.summary){
+      return
+    };
+    try {
+      setLoadingAI(true);
+
+      const res = await API.post("/ai/improveSummary", {
+        summary: resume.summary
+      });
+
+      console.log("Ai Response:" ,res.data);
+
+      setAiSuggestion(res.data.summary);
+      setShowAIModal(true);
+    } catch (error) {
+       setAiError(
+        error.response?.data?.message ||
+        "Unknown AI error"
+       );
+       setShowAIModal(true);
+    }finally{
+      setLoadingAI(false);
+    }
+  };
 
   if (!resume) {
     return (
@@ -462,7 +636,19 @@ function ResumeStudio() {
 
             {activeTab === "content" && (
               <div className="resume-panel">
-                <ContentPanel resume={resume} setResume={setResume} />
+                <ContentPanel 
+                resume={resume} 
+                setResume={setResume}
+                
+                showAIModal={showAIModal}
+                setShowAIModal={setShowAIModal}
+
+                aiSuggestion={aiSuggestion}
+                setAiSuggestion={setAiSuggestion}
+
+                loadingAI={loadingAI}
+                setLoadingAI={setLoadingAI}
+                />
               </div>
             )}
 
@@ -480,7 +666,7 @@ function ResumeStudio() {
 
             {activeTab === "ats" && (
               <div className="resume-panel">
-                <ATSPanel />
+                <ATSPanel resume = {resume} />
               </div>
             )}
 
@@ -493,9 +679,56 @@ function ResumeStudio() {
             </div>
           </div>
 
+            
+          {showAIModal && (
+          <div className="ai-modal">
+            {aiError && (
+              <div className="ai-error">
+                ⚠ {aiError}
+              </div>
+            )}
+             <div className="ai-content">
+            <h2>✨ AI Suggestion</h2>
+            <h4>Current Summary</h4>
+            <p>{resume.summary}</p>
+        <hr />
+            <h4>Suggested Summary</h4>
+            <p>{aiSuggestion}</p>
+            </div>
+              <div className="ai-actions">
+              <button
+                onClick={() => setShowAIModal(false)}
+              >
+              Cancel
+              </button>
+              <button
+              onClick={improveSummary}
+              disabled={loadingAI}>
+                {loadingAI ? "Generating..." : "🔄 Regenerate"}
+              </button>
+              <button
+                onClick={() => {
+                  setResume({
+                  ...resume,
+                  summary: aiSuggestion
+                });
+              setShowAIModal(false);
+              }}
+                >
+                Accept
+              </button>
+            </div>
+          </div>
+        )
+        }
+          
         </div>
 
       </div>
+      <AIChat 
+      context = "resume"
+      data={resume} 
+      onUpdate={setResume} />
     </>
   );
 }

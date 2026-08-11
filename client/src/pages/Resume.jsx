@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
+import Template1 from "../component/resume/templates/Template1";
+import Template2 from "../component/resume/templates/Template2";
+import { sampleResume } from "../data/SampleResume";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&display=swap');
@@ -15,9 +18,9 @@ const css = `
   @keyframes emptyFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
 
   :root {
-    --bg:        #0f172a;
+    --bg:        #000000;
     --purple:    #8b5cf6;
-    --pink:      #ec4899;
+    --pink:      #ffffff;
     --blue:      #3b82f6;
     --cyan:      #06b6d4;
     --white:     #ffffff;
@@ -97,7 +100,7 @@ const css = `
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid var(--border-md);
-    border-radius: 18px;
+    border-radius: 10px;
     overflow: hidden;
     transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s, background 0.18s;
     animation: fadeUp 0.45s ease both;
@@ -165,6 +168,27 @@ const css = `
     padding: 12px 18px;
     display: flex; align-items: center; gap: 8px;
   }
+
+  .rs-thumb {
+  height: 240px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background: #dfe3e8;
+}
+
+.rs-template-preview {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+
+  width: 794px;
+
+  transform: translateX(-50%) scale(0.32);
+  transform-origin: top center;
+
+  pointer-events: none;
+}
 
   /* Buttons */
   .rs-btn {
@@ -249,7 +273,14 @@ const TEMPLATE_META = {
     badgeColor: "#93c5fd",
     badgeDot: "#60a5fa",
   },
-  // template2: { label: "Template 2", emoji: "🗂️", strip: "linear-gradient(90deg,#8b5cf6,#ec4899)", badgeBg: "rgba(139,92,246,0.18)", badgeColor: "#c4b5fd", badgeDot: "#a78bfa" },
+  template2: {
+    label: "Template 2",
+    emoji: "�️",
+    strip: "linear-gradient(90deg,#8b5cf6,#ec4899)",
+    badgeBg: "rgba(139,92,246,0.18)",
+    badgeColor: "#c4b5fd",
+    badgeDot: "#60a5fa",
+  },
 };
 
 const DEFAULT_TEMPLATE_META = {
@@ -364,15 +395,9 @@ function Resume() {
                     <div className="rs-card-strip" style={{ background: meta.strip }} />
 
                     <div className="rs-thumb">
-                      <div className="rs-thumb-ui">
-                        <div className="rs-thumb-bar w70" />
-                        <div className="rs-thumb-bar w45" />
-                        <div className="rs-thumb-row">
-                          <div className="rs-thumb-block" style={{ flex: 1 }} />
-                          <div className="rs-thumb-block" style={{ flex: 2 }} />
-                        </div>
+                      <div className="rs-template-preview">
+                        <Template1 resume={resume} isPreview={true} />
                       </div>
-                      <div className="rs-thumb-emoji">{meta.emoji}</div>
                     </div>
 
                     <div className="rs-card-body">

@@ -1,5 +1,5 @@
 import Template1 from "../templates/Template1";
-// import Template2 from "./Template2";
+import Template2 from "../templates/Template2";
 // import Template3 from "./Template3";
 
 const resumeTemplates = [
@@ -8,11 +8,11 @@ const resumeTemplates = [
     name:"Executive",
     component:Template1
   },
-//   {
-//     id:"template2",
-//     name:"Neo",
-//     component:ResumeTemplate2
-//   },
+  {
+    id:"template2",
+    name:"Neo",
+    component:Template2
+  },
 //   {
 //     id:"template3",
 //     name:"Velocity",

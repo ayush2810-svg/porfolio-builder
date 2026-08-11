@@ -15,9 +15,9 @@ const css = `
 @keyframes countUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
 
 :root {
-  --bg:        #0f172a;
+  --bg:        #000000;
   --purple:    #8b5cf6;
-  --pink:      #ec4899;
+  --pink:      #fdfdfd;
   --blue:      #3b82f6;
   --cyan:      #06b6d4;
   --white:     #ffffff;
@@ -239,8 +239,8 @@ const ACTIONS = [
   { emoji:"📝", title:"My Résumé",                 desc:"Checkout your Résumé",                       path:"/resume" },
   { emoji:"🖼️", title:"Modern Templates",          desc:"Clean, contemporary starter layouts",        path:"/modern" },
   { emoji:"💼", title:"Professional Templates",    desc:"Formal, structured, client-ready designs",   path:"/professional" },
-  { emoji:"⚡", title:"Quick Actions",             desc:"Shortcuts to your most-used tools",          path:"/actions" },
-  { emoji:"📊", title:"Portfolio Analytics",       desc:"See who's viewing your portfolio",           path:"/analytics" },
+  { emoji:"⚡", title:"Create your Resume",        desc:"Build your own résumé",                      path:"/resume" },
+  { emoji:"📊", title:"ATS Scanner",               desc:"Scan your resume and know how it performs",  path:"/ats" },
   { emoji:"🔗", title:"Share Portfolio",           desc:"Copy your public link to share anywhere",    path:"/share" },
   { emoji:"⚙️", title:"Account Settings",          desc:"Profile, billing, and preferences",          path:"/settings" },
 ];

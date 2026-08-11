@@ -9,9 +9,9 @@ function DesignPanel({ resume, setResume }) {
 
         .dp-panel {
           font-family: 'Outfit', sans-serif;
-          background: linear-gradient(160deg, #1a1330 0%, #120c24 100%);
-          border: 1px solid rgba(255,255,255,0.08);
-          border-radius: 20px;
+          background: linear-gradient(160deg, #1a133000 0%, #120c2400 100%);
+          border: 1px solid rgba(255, 255, 255, 0);
+          border-radius: 0px;
           padding: 12px;
           color: #e9e6f5;
         }

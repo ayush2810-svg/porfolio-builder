@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
 function Neo(props) {
+  console.log("Neo Props:", props);
   const canvasRef = useRef(null);
+  const preview = props.preview;
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     let raf;
     let particles = [];
@@ -59,8 +62,8 @@ function Neo(props) {
   const scrollTo = (id) =>
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-  const firstName = props.name ? props.name.split(" ")[0] : "Your";
-  const restName = props.name ? props.name.split(" ").slice(1).join(" ") : "Name";
+  const firstName = props.title ? props.title.split(" ")[0] : "Your";
+  const restName = props.title ? props.title.split(" ").slice(1).join(" ") : "Name";
 
   // --- Resume upload / download logic ---
   const resumeUrl =  props.resume;
@@ -83,16 +86,17 @@ function Neo(props) {
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Syne:wght@500;600;700;800&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .neo-root {
-          font-family: 'Outfit', sans-serif;
-          background: radial-gradient(120% 100% at 15% 0%, #2a1257 0%, #160a33 35%, #0b0620 65%, #060414 100%);
-          color: #e9e6f5;
-          width: 100%;
-          min-height: 100vh;
-          position: relative;
-          overflow: hidden;
-        }
-
+        .neo-root{
+          font-family:'Outfit',sans-serif;
+          background:radial-gradient(120% 100% at 15% 0%,
+              #2a1257 0%,
+              #160a33 35%,
+              #0b0620 65%,
+              #060414 100%);
+          color:#e9e6f5;
+          position:relative;
+          overflow:hidden;
+      }
         .neo-particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
         .neo-orb { position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none; z-index: 0; }
@@ -207,14 +211,23 @@ function Neo(props) {
         }
       `}</style>
 
-      <div className="neo-root">
-        <canvas ref={canvasRef} className="neo-particles" />
+      <div className="  neo-root" 
+      style={  preview
+            ?{}:{
+                width: "1550px",
+                minHeight: "400vh",
+            } 
+            }>
+        {!preview && (
+          <canvas ref={canvasRef} className="neo-particles" />
+        )}
         <div className="neo-orb neo-orb-1" />
         <div className="neo-orb neo-orb-2" />
         <div className="neo-orb neo-orb-3" />
         <div className="neo-orb neo-orb-4" />
 
-        <nav className="neo-nav">
+        {!preview && (
+          <nav className="neo-nav">
           <div className="neo-brand">
             <span className="neo-brand-icon">✦</span>
             {firstName}
@@ -232,9 +245,16 @@ function Neo(props) {
           >
             {hasResume ? "Download CV" : "Get in touch"}
           </button>
-        </nav>
-
-        <div className="neo-inner">
+          </nav>
+        )}
+        <div className="neo-inner"
+        style={
+        preview
+            ? {
+                padding: 25,
+            }
+            : {}
+    }>
 
           {/* HERO */}
           <section id="hero">
